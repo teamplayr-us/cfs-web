@@ -109,6 +109,11 @@ export const COLLEGES_BY_EVENT: Record<string, CollegeSlot[]> = {
       name: "Dallas College Cedar Valley",
       logo: "/colleges/cedar-valley-mono.png",
     },
+    {
+      filled: true,
+      name: "Dallas College North Lake",
+      logo: "/colleges/north-lake-mono.png",
+    },
   ],
 };
 
