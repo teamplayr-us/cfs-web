@@ -8,7 +8,7 @@
 // Usage (from the repo root):
 //   node collateral/coach-credentials/render-coach-credentials.mjs coaches.json
 // coaches.json: [{ "first","last","title","program","division","logo" }]
-//   logo: file in public/colleges/ (mono knockout), or "" for none.
+//   (logo is ignored: founder prefers the program name large, Dec 2 2026)
 // Outputs (collateral/coach-credentials/):
 //   coach-credentials-fronts.pdf, coach-credentials-back.pdf,
 //   preview-*.png (first few fronts + back, for review)
@@ -49,13 +49,12 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:"Arch
 .head img{width:.62in;height:.62in}
 .head .ev{text-align:left;font-family:"JBM",monospace;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:8.5pt;line-height:1.35;color:#F7F5F6}
 .head .ev span{color:#FF2D8E}
-.logo{margin-top:.28in;height:1.55in;width:2.9in;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.logo img{max-height:100%;max-width:100%;object-fit:contain}
-.logo .word{font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:30pt;line-height:.95;color:#F7F5F6;letter-spacing:.01em}
-.first{margin-top:.22in;font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:44pt;line-height:.9;letter-spacing:.005em;white-space:nowrap}
-.last{font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:30pt;line-height:.95;color:#F7F5F6;white-space:nowrap}
-.title{margin-top:.12in;font-family:"Archivo",sans-serif;font-weight:700;font-size:10.5pt;color:#F7F5F6}
-.prog{margin-top:.03in;font-family:"Archivo",sans-serif;font-weight:500;font-size:10pt;line-height:1.3;color:#B9B3BB;max-width:3.2in}
+.mid{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:.7in;padding-top:.1in}
+.prog{font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:38pt;line-height:.92;letter-spacing:.01em;color:#FF2D8E;max-width:3.4in;text-wrap:balance}
+.rule{width:.9in;height:3px;background:rgba(247,245,246,.35);margin:.2in 0 .18in}
+.first{font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:46pt;line-height:.9;letter-spacing:.005em;white-space:nowrap}
+.last{font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:31pt;line-height:.95;color:#F7F5F6;white-space:nowrap}
+.title{margin-top:.12in;font-family:"Archivo",sans-serif;font-weight:700;font-size:11pt;color:#B9B3BB}
 .band{position:absolute;left:0;right:0;bottom:0;height:1.02in;background:#FF2D8E;display:flex;align-items:center;justify-content:center;gap:.16in}
 .band .role{font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:27pt;letter-spacing:.06em;color:#0A0A0B;padding-bottom:.125in}
 .band .div{font-family:"JBM",monospace;font-weight:700;font-size:9pt;letter-spacing:.12em;text-transform:uppercase;color:#FF2D8E;background:#0A0A0B;padding:.05in .09in;margin-bottom:.125in}
@@ -80,16 +79,15 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:"Arch
 const head = `<div class="head"><img src="${pathToFileURL(join(root, "public/logo.png"))}" alt="" /><p class="ev">College Flag Showcase<br><span>Dallas</span> &middot; Dec 11&ndash;13, 2026</p></div>`;
 
 function front(c) {
-  const logo = c.logo
-    ? `<img src="${pathToFileURL(join(root, "public/colleges", c.logo))}" alt="" />`
-    : `<p class="word">${esc(c.program)}</p>`;
-  const lastSize = c.last.length > 12 ? ' style="font-size:24pt"' : "";
-  const firstSize = c.first.length > 9 ? ' style="font-size:36pt"' : "";
+  const p = c.program.length;
+  const progSize = p > 30 ? ' style="font-size:30pt"' : p > 22 ? ' style="font-size:34pt"' : "";
+  const lastSize = c.last.length > 12 ? ' style="font-size:25pt"' : "";
+  const firstSize = c.first.length > 9 ? ' style="font-size:38pt"' : "";
   return `<section class="card"><div class="yards"></div><div class="glow"></div><div class="safe">
   <div class="slotzone"></div>${head}
-  <div class="logo">${logo}</div>
+  <div class="mid"><p class="prog"${progSize}>${esc(c.program)}</p><span class="rule"></span>
   <p class="first"${firstSize}>${esc(c.first)}</p><p class="last"${lastSize}>${esc(c.last)}</p>
-  <p class="title">${esc(c.title)}</p>${c.logo ? `<p class="prog">${esc(c.program)}</p>` : ""}
+  <p class="title">${esc(c.title)}</p></div>
   </div><div class="band"><span class="role">College Coach</span>${c.division ? `<span class="div">${esc(c.division)}</span>` : ""}</div></section>`;
 }
 
