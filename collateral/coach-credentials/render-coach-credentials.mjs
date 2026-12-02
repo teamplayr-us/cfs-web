@@ -78,10 +78,9 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:"Arch
 .sched .w{font-family:"Archivo",sans-serif;font-size:9pt;color:#B9B3BB}
 .back .note{margin-top:.09in;font-family:"Archivo",sans-serif;font-size:9pt;line-height:1.45;color:#B9B3BB}
 .back .note b{color:#F7F5F6}
-.back .headwrap .head img{width:.6in;height:.6in}
 .back .sched .row{padding:.065in 0}
-.app{margin-top:.14in;width:100%;display:flex;justify-content:center}
-.app .qr{flex-shrink:0;width:.95in;height:.95in;background:#F7F5F6;padding:.07in;border-radius:.06in}
+.app{margin:auto 0;width:100%;display:flex;justify-content:center}
+.app .qr{flex-shrink:0;width:2.1in;height:2.1in;background:#F7F5F6;padding:.14in;border-radius:.1in}
 .app .qr img{width:100%;height:100%;display:block}
 .app .k{font-family:"JBM",monospace;font-weight:700;font-size:8pt;letter-spacing:.12em;text-transform:uppercase;color:#FF2D8E}
 .app .e{margin-top:.03in;font-family:"Archivo",sans-serif;font-weight:700;font-size:11pt;line-height:1.2;color:#F7F5F6}
@@ -111,16 +110,10 @@ function blank() {
   </div><div class="band"><span class="role">College Coach</span></div></section>`;
 }
 
-const back = `<section class="card back"><div class="yards"></div><div class="safe">
-  <div class="slotzone"></div><div class="headwrap">${head}</div>
-  <h2 style="margin-top:.1in;font-size:23pt">Weekend <em>Schedule</em></h2><p class="sub">All times Central</p>
-  <div class="sched">
-    <div class="row"><p class="d">Fri, Dec 11 &middot; 3:00&ndash;5:30 PM</p><p class="e">Showcase Combine &amp; Camp</p><p class="w">Craig Ranch Sports Complex</p></div>
-    <div class="row"><p class="d">Fri, Dec 11 &middot; 7:00&ndash;8:30 PM</p><p class="e">Coaches Welcome Event</p><p class="w">Sheraton McKinney Hotel</p></div>
-    <div class="row"><p class="d">Sat&ndash;Sun, Dec 12&ndash;13 &middot; 8:00 AM&ndash;4:00 PM</p><p class="e">Showcase Tournament</p><p class="w">Craig Ranch Sports Complex</p></div>
-  </div>
+const back = `<section class="card back"><div class="yards"></div><div class="glow"></div><div class="safe">
+  <div class="slotzone"></div>${head}
   <div class="app"><div class="qr"><img src="${pathToFileURL(join(here, "qr-coaches.svg"))}" alt="" /></div></div>
-  <p class="note">This credential gives you <b>sideline access all weekend</b>. Questions on site? Email <b>info@collegeflagshowcase.com</b>.</p>
+  <p class="note">This credential gives you <b>sideline access all weekend</b>.<br>Questions on site? Email <b>info@collegeflagshowcase.com</b>.</p>
   </div></section>`;
 
 const doc = (body) => `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${css}</style></head><body>${body}</body></html>`;
