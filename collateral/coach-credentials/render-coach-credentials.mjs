@@ -80,7 +80,7 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:"Arch
 .back .note b{color:#F7F5F6}
 .back .headwrap .head img{width:.6in;height:.6in}
 .back .sched .row{padding:.065in 0}
-.app{margin-top:.11in;width:100%;display:flex;align-items:center;gap:.16in;text-align:left}
+.app{margin-top:.14in;width:100%;display:flex;justify-content:center}
 .app .qr{flex-shrink:0;width:.95in;height:.95in;background:#F7F5F6;padding:.07in;border-radius:.06in}
 .app .qr img{width:100%;height:100%;display:block}
 .app .k{font-family:"JBM",monospace;font-weight:700;font-size:8pt;letter-spacing:.12em;text-transform:uppercase;color:#FF2D8E}
@@ -119,7 +119,7 @@ const back = `<section class="card back"><div class="yards"></div><div class="sa
     <div class="row"><p class="d">Fri, Dec 11 &middot; 7:00&ndash;8:30 PM</p><p class="e">Coaches Welcome Event</p><p class="w">Sheraton McKinney Hotel</p></div>
     <div class="row"><p class="d">Sat&ndash;Sun, Dec 12&ndash;13 &middot; 8:00 AM&ndash;4:00 PM</p><p class="e">Showcase Tournament</p><p class="w">Craig Ranch Sports Complex</p></div>
   </div>
-  <div class="app"><div class="qr"><img src="${pathToFileURL(join(here, "qr-coaches.svg"))}" alt="" /></div><div><p class="k">Coach hub</p><p class="e">Schedule and athlete info</p><p class="w">Scan, then sign in with the email you registered with. collegeflagshowcase.com/coaches</p></div></div>
+  <div class="app"><div class="qr"><img src="${pathToFileURL(join(here, "qr-coaches.svg"))}" alt="" /></div></div>
   <p class="note">This credential gives you <b>sideline access all weekend</b>. Questions on site? Email <b>info@collegeflagshowcase.com</b>.</p>
   </div></section>`;
 
