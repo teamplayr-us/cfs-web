@@ -43,13 +43,16 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:"Arch
 .glow{position:absolute;left:50%;top:2.6in;width:5in;height:3.2in;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(255,45,142,.16) 0%,rgba(255,45,142,.05) 45%,transparent 72%)}
 /* trim box = 0.125in inset; content stays 0.25in inside trim (0.375in from page edge) */
 .safe{position:absolute;left:.375in;right:.375in;top:.375in;bottom:.375in;display:flex;flex-direction:column;align-items:center;text-align:center}
-/* lanyard slot keep-out: top center, ~0.75in tall from trim */
-.slotzone{height:.55in;flex-shrink:0}
+/* lanyard slot keep-out: standard 1/2 x 1/8in slot sits ~1/4in below trim,
+   so content starts 0.5in below trim (0.25 safe + 0.25 zone) */
+.slotzone{height:.25in;flex-shrink:0}
+/* fronts: content stops clear of the 1.02in pink band */
+.safe.f{bottom:1.14in}
 .head{display:flex;flex-direction:column;align-items:center;gap:.08in;flex-shrink:0}
 .head img{width:1in;height:1in}
 .head .ev{text-align:center;padding-left:.12em;font-family:"JBM",monospace;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:8.5pt;line-height:1.35;color:#F7F5F6}
 .head .ev span{color:#FF2D8E}
-.mid{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:.55in;padding-top:.22in}
+.mid{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:.18in}
 .prog{font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:38pt;line-height:.92;letter-spacing:.01em;color:#FF2D8E;max-width:3.4in;text-wrap:balance}
 .rule{width:.9in;height:3px;background:rgba(247,245,246,.35);margin:.2in 0 .18in}
 .first{font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:46pt;line-height:.9;letter-spacing:.005em;white-space:nowrap}
@@ -83,7 +86,7 @@ function front(c) {
   const progSize = p > 30 ? ' style="font-size:30pt"' : p > 22 ? ' style="font-size:34pt"' : "";
   const lastSize = c.last.length > 12 ? ' style="font-size:25pt"' : "";
   const firstSize = c.first.length > 9 ? ' style="font-size:38pt"' : "";
-  return `<section class="card"><div class="yards"></div><div class="glow"></div><div class="safe">
+  return `<section class="card"><div class="yards"></div><div class="glow"></div><div class="safe f">
   <div class="slotzone"></div>${head}
   <div class="mid"><p class="prog"${progSize}>${esc(c.program)}</p><span class="rule"></span>
   <p class="first"${firstSize}>${esc(c.first)}</p><p class="last"${lastSize}>${esc(c.last)}</p>
@@ -92,7 +95,7 @@ function front(c) {
 }
 
 function blank() {
-  return `<section class="card"><div class="yards"></div><div class="glow"></div><div class="safe">
+  return `<section class="card"><div class="yards"></div><div class="glow"></div><div class="safe f">
   <div class="slotzone"></div>${head}
   <div class="write" style="margin-top:.55in"><div class="ln"><span>Name</span></div><div class="ln"><span>Title</span></div><div class="ln"><span>Program</span></div></div>
   </div><div class="band"><span class="role">College Coach</span></div></section>`;
