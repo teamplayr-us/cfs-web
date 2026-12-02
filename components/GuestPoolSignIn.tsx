@@ -2,7 +2,23 @@
 
 import { useState } from "react";
 
-export default function GuestPoolSignIn({ expired }: { expired: boolean }) {
+interface Props {
+  expired: boolean;
+  /** Defaults are the guest player pool's; the coach hub overrides them. */
+  endpoint?: string;
+  /** Text after "If <email>" on the confirmation card. */
+  sentNote?: React.ReactNode;
+  hint?: React.ReactNode;
+  label?: string;
+}
+
+export default function GuestPoolSignIn({
+  expired,
+  endpoint = "/api/guest-pool/login",
+  sentNote,
+  hint,
+  label = "Your coach email",
+}: Props) {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -12,7 +28,7 @@ export default function GuestPoolSignIn({ expired }: { expired: boolean }) {
     setState("sending");
     setError(null);
     try {
-      const res = await fetch("/api/guest-pool/login", {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
@@ -35,10 +51,12 @@ export default function GuestPoolSignIn({ expired }: { expired: boolean }) {
       <div className="reg-card">
         <p className="reg-step-kicker">Check your email</p>
         <p className="reg-fineprint">
-          If <b>{email}</b> is the contact email on a registered Showcase
+          If <b>{email}</b>{" "}
+          {sentNote ?? (<> is the contact email on a registered Showcase
           Tournament team, a sign-in link is on its way. It works for 24 hours.
           No email after a few minutes? Check spam, or write to
           info@collegeflagshowcase.com.
+          </>)}
         </p>
       </div>
     );
@@ -53,7 +71,7 @@ export default function GuestPoolSignIn({ expired }: { expired: boolean }) {
         </p>
       )}
       <label>
-        Your coach email
+        {label}
         {error && <span className="reg-err">{error}</span>}
         <input
           type="email"
@@ -64,7 +82,7 @@ export default function GuestPoolSignIn({ expired }: { expired: boolean }) {
         />
       </label>
       <p className="reg-fineprint">
-        Use the email your team registered with. We&apos;ll send a sign-in link.
+        {hint ?? <>Use the email your team registered with. We&apos;ll send a sign-in link.</>}
       </p>
       <button className="btn btn-red" type="submit" disabled={state === "sending"}>
         {state === "sending" ? "One moment…" : "Email Me a Sign-In Link"}

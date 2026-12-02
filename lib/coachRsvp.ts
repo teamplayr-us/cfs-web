@@ -65,6 +65,8 @@ export interface CoachRsvp extends RsvpAnswers {
   last: string;
   program: string;
   email: string;
+  /** Personal RSVP link token (/colleges/rsvp/<token>) */
+  token: string;
   /** ISO time of the last RSVP, or null if they haven't responded */
   rsvpAt: string | null;
 }
@@ -95,7 +97,10 @@ export async function findCoachByToken(
   );
   if (!res.ok) throw new Error(`Airtable lookup failed: ${res.status}`);
   const rec = (await res.json()).records?.[0];
-  if (!rec) return null;
+  return rec ? toCoach(rec) : null;
+}
+
+function toCoach(rec: { id: string; fields?: Record<string, unknown> }): CoachRsvp {
   const f = rec.fields ?? {};
   const s = (k: string) => (typeof f[k] === "string" ? (f[k] as string) : "");
   return {
@@ -104,6 +109,7 @@ export async function findCoachByToken(
     last: s(RSVP_FIELD.last).trim(),
     program: s(RSVP_FIELD.program).trim(),
     email: s(RSVP_FIELD.email).trim(),
+    token: s(RSVP_FIELD.token).trim(),
     tent: f[RSVP_FIELD.tent] === true,
     combine: f[RSVP_FIELD.combine] === true,
     welcome: f[RSVP_FIELD.welcome] === true,
@@ -111,6 +117,44 @@ export async function findCoachByToken(
     sunday: f[RSVP_FIELD.sunday] === true,
     rsvpAt: s(RSVP_FIELD.rsvpAt) || null,
   };
+}
+
+/** Look a coach up by registration email (case-insensitive). The table is
+ * small (one row per registered college coach), so scan it rather than
+ * depend on the email field's name in a formula. If the same email is on
+ * more than one row, the most recently RSVP'd row wins. */
+export async function findCoachByEmail(
+  email: string,
+): Promise<CoachRsvp | null> {
+  const cfg = config();
+  const want = email.trim().toLowerCase();
+  if (!cfg || !want) return null;
+  const matches: CoachRsvp[] = [];
+  let offset: string | undefined;
+  do {
+    const params = new URLSearchParams({
+      returnFieldsByFieldId: "true",
+      pageSize: "100",
+    });
+    for (const f of Object.values(RSVP_FIELD)) params.append("fields[]", f);
+    if (offset) params.set("offset", offset);
+    const res = await fetch(
+      `${API}/${cfg.baseId}/${encodeURIComponent(COACH_TABLE)}?${params}`,
+      { headers: { Authorization: `Bearer ${cfg.key}` }, cache: "no-store" },
+    );
+    if (!res.ok) throw new Error(`Airtable lookup failed: ${res.status}`);
+    const page = (await res.json()) as {
+      records: { id: string; fields?: Record<string, unknown> }[];
+      offset?: string;
+    };
+    for (const rec of page.records) {
+      const c = toCoach(rec);
+      if (c.email.toLowerCase() === want) matches.push(c);
+    }
+    offset = page.offset;
+  } while (offset);
+  matches.sort((a, b) => (b.rsvpAt ?? "").localeCompare(a.rsvpAt ?? ""));
+  return matches[0] ?? null;
 }
 
 /** Write a coach's RSVP answers to their row. */

@@ -9,6 +9,8 @@
 //   node collateral/coach-credentials/render-coach-credentials.mjs coaches.json
 // coaches.json: [{ "first","last","title","program","division","logo" }]
 //   (logo is ignored: founder prefers the program name large, Dec 2 2026)
+// Back carries a QR to collegeflagshowcase.com/coaches (qr-coaches.svg,
+// the coach hub; email sign-in) — regenerate the SVG if that URL changes.
 // Outputs (collateral/coach-credentials/):
 //   coach-credentials-fronts.pdf, coach-credentials-back.pdf,
 //   preview-*.png (first few fronts + back, for review)
@@ -69,13 +71,21 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:"Arch
 .back h2{margin-top:.1in;font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:26pt;line-height:.95}
 .back h2 em{font-style:normal;color:#FF2D8E}
 .back .sub{margin-top:.08in;font-family:"JBM",monospace;font-weight:700;font-size:8pt;letter-spacing:.14em;text-transform:uppercase;color:#8A848C}
-.sched{margin-top:.2in;width:100%;text-align:left;border-top:2px solid rgba(247,245,246,.18)}
+.sched{margin-top:.16in;width:100%;text-align:left;border-top:2px solid rgba(247,245,246,.18)}
 .sched .row{padding:.08in 0;border-bottom:2px solid rgba(247,245,246,.18)}
 .sched .d{font-family:"JBM",monospace;font-weight:700;font-size:8pt;letter-spacing:.12em;text-transform:uppercase;color:#FF2D8E}
 .sched .e{margin-top:.03in;font-family:"Archivo",sans-serif;font-weight:700;font-size:11pt;color:#F7F5F6}
 .sched .w{font-family:"Archivo",sans-serif;font-size:9pt;color:#B9B3BB}
-.back .note{margin-top:.16in;font-family:"Archivo",sans-serif;font-size:9pt;line-height:1.45;color:#B9B3BB}
+.back .note{margin-top:.09in;font-family:"Archivo",sans-serif;font-size:9pt;line-height:1.45;color:#B9B3BB}
 .back .note b{color:#F7F5F6}
+.back .headwrap .head img{width:.6in;height:.6in}
+.back .sched .row{padding:.065in 0}
+.app{margin-top:.11in;width:100%;display:flex;align-items:center;gap:.16in;text-align:left}
+.app .qr{flex-shrink:0;width:.95in;height:.95in;background:#F7F5F6;padding:.07in;border-radius:.06in}
+.app .qr img{width:100%;height:100%;display:block}
+.app .k{font-family:"JBM",monospace;font-weight:700;font-size:8pt;letter-spacing:.12em;text-transform:uppercase;color:#FF2D8E}
+.app .e{margin-top:.03in;font-family:"Archivo",sans-serif;font-weight:700;font-size:11pt;line-height:1.2;color:#F7F5F6}
+.app .w{margin-top:.04in;font-family:"Archivo",sans-serif;font-size:8.5pt;line-height:1.35;color:#B9B3BB}
 .back .foot{margin-top:auto;padding-top:.12in;font-family:"JBM",monospace;font-weight:700;font-size:8pt;letter-spacing:.16em;text-transform:uppercase;color:#F7F5F6}
 `;
 
@@ -102,15 +112,15 @@ function blank() {
 }
 
 const back = `<section class="card back"><div class="yards"></div><div class="safe">
-  <div class="slotzone"></div>${head}
-  <h2 style="margin-top:.16in">Weekend <em>Schedule</em></h2><p class="sub">All times Central</p>
+  <div class="slotzone"></div><div class="headwrap">${head}</div>
+  <h2 style="margin-top:.1in;font-size:23pt">Weekend <em>Schedule</em></h2><p class="sub">All times Central</p>
   <div class="sched">
     <div class="row"><p class="d">Fri, Dec 11 &middot; 3:00&ndash;5:30 PM</p><p class="e">Showcase Combine &amp; Camp</p><p class="w">Craig Ranch Sports Complex</p></div>
     <div class="row"><p class="d">Fri, Dec 11 &middot; 7:00&ndash;8:30 PM</p><p class="e">Coaches Welcome Event</p><p class="w">Sheraton McKinney Hotel</p></div>
     <div class="row"><p class="d">Sat&ndash;Sun, Dec 12&ndash;13 &middot; 8:00 AM&ndash;4:00 PM</p><p class="e">Showcase Tournament</p><p class="w">Craig Ranch Sports Complex</p></div>
   </div>
+  <div class="app"><div class="qr"><img src="${pathToFileURL(join(here, "qr-coaches.svg"))}" alt="" /></div><div><p class="k">Coach hub</p><p class="e">Schedule and athlete info</p><p class="w">Scan, then sign in with the email you registered with. collegeflagshowcase.com/coaches</p></div></div>
   <p class="note">This credential gives you <b>sideline access all weekend</b>. Questions on site? Email <b>info@collegeflagshowcase.com</b>.</p>
-  <p class="foot">collegeflagshowcase.com</p>
   </div></section>`;
 
 const doc = (body) => `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${css}</style></head><body>${body}</body></html>`;
