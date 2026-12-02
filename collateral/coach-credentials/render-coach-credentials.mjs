@@ -46,10 +46,10 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:"Arch
 /* lanyard slot keep-out: top center, ~0.75in tall from trim */
 .slotzone{height:.55in;flex-shrink:0}
 .head{display:flex;flex-direction:column;align-items:center;gap:.08in;flex-shrink:0}
-.head img{width:.72in;height:.72in}
+.head img{width:1in;height:1in}
 .head .ev{text-align:center;padding-left:.12em;font-family:"JBM",monospace;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:8.5pt;line-height:1.35;color:#F7F5F6}
 .head .ev span{color:#FF2D8E}
-.mid{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:.6in;padding-top:.3in}
+.mid{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:.55in;padding-top:.22in}
 .prog{font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:38pt;line-height:.92;letter-spacing:.01em;color:#FF2D8E;max-width:3.4in;text-wrap:balance}
 .rule{width:.9in;height:3px;background:rgba(247,245,246,.35);margin:.2in 0 .18in}
 .first{font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:46pt;line-height:.9;letter-spacing:.005em;white-space:nowrap}
