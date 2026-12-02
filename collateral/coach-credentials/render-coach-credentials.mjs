@@ -45,11 +45,11 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:"Arch
 .safe{position:absolute;left:.375in;right:.375in;top:.375in;bottom:.375in;display:flex;flex-direction:column;align-items:center;text-align:center}
 /* lanyard slot keep-out: top center, ~0.75in tall from trim */
 .slotzone{height:.55in;flex-shrink:0}
-.head{display:flex;align-items:center;gap:.12in;flex-shrink:0}
-.head img{width:.62in;height:.62in}
-.head .ev{text-align:left;font-family:"JBM",monospace;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:8.5pt;line-height:1.35;color:#F7F5F6}
+.head{display:flex;flex-direction:column;align-items:center;gap:.08in;flex-shrink:0}
+.head img{width:.72in;height:.72in}
+.head .ev{text-align:center;padding-left:.12em;font-family:"JBM",monospace;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:8.5pt;line-height:1.35;color:#F7F5F6}
 .head .ev span{color:#FF2D8E}
-.mid{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:.7in;padding-top:.1in}
+.mid{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:.6in;padding-top:.3in}
 .prog{font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:38pt;line-height:.92;letter-spacing:.01em;color:#FF2D8E;max-width:3.4in;text-wrap:balance}
 .rule{width:.9in;height:3px;background:rgba(247,245,246,.35);margin:.2in 0 .18in}
 .first{font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:46pt;line-height:.9;letter-spacing:.005em;white-space:nowrap}
@@ -66,14 +66,14 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:"Arch
 .back h2{margin-top:.1in;font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:26pt;line-height:.95}
 .back h2 em{font-style:normal;color:#FF2D8E}
 .back .sub{margin-top:.08in;font-family:"JBM",monospace;font-weight:700;font-size:8pt;letter-spacing:.14em;text-transform:uppercase;color:#8A848C}
-.sched{margin-top:.26in;width:100%;text-align:left;border-top:2px solid rgba(247,245,246,.18)}
-.sched .row{padding:.11in 0;border-bottom:2px solid rgba(247,245,246,.18)}
+.sched{margin-top:.2in;width:100%;text-align:left;border-top:2px solid rgba(247,245,246,.18)}
+.sched .row{padding:.08in 0;border-bottom:2px solid rgba(247,245,246,.18)}
 .sched .d{font-family:"JBM",monospace;font-weight:700;font-size:8pt;letter-spacing:.12em;text-transform:uppercase;color:#FF2D8E}
 .sched .e{margin-top:.03in;font-family:"Archivo",sans-serif;font-weight:700;font-size:11pt;color:#F7F5F6}
 .sched .w{font-family:"Archivo",sans-serif;font-size:9pt;color:#B9B3BB}
-.back .note{margin-top:.22in;font-family:"Archivo",sans-serif;font-size:9pt;line-height:1.45;color:#B9B3BB}
+.back .note{margin-top:.16in;font-family:"Archivo",sans-serif;font-size:9pt;line-height:1.45;color:#B9B3BB}
 .back .note b{color:#F7F5F6}
-.back .foot{margin-top:auto;font-family:"JBM",monospace;font-weight:700;font-size:8pt;letter-spacing:.16em;text-transform:uppercase;color:#F7F5F6}
+.back .foot{margin-top:auto;padding-top:.12in;font-family:"JBM",monospace;font-weight:700;font-size:8pt;letter-spacing:.16em;text-transform:uppercase;color:#F7F5F6}
 `;
 
 const head = `<div class="head"><img src="${pathToFileURL(join(root, "public/logo.png"))}" alt="" /><p class="ev">College Flag Showcase<br><span>Dallas</span> &middot; Dec 11&ndash;13, 2026</p></div>`;
@@ -100,7 +100,7 @@ function blank() {
 
 const back = `<section class="card back"><div class="yards"></div><div class="safe">
   <div class="slotzone"></div>${head}
-  <h2 style="margin-top:.3in">Weekend <em>Schedule</em></h2><p class="sub">All times Central</p>
+  <h2 style="margin-top:.16in">Weekend <em>Schedule</em></h2><p class="sub">All times Central</p>
   <div class="sched">
     <div class="row"><p class="d">Fri, Dec 11 &middot; 3:00&ndash;5:30 PM</p><p class="e">Showcase Combine &amp; Camp</p><p class="w">Craig Ranch Sports Complex</p></div>
     <div class="row"><p class="d">Fri, Dec 11 &middot; 7:00&ndash;8:30 PM</p><p class="e">Coaches Welcome Event</p><p class="w">Sheraton McKinney Hotel</p></div>
