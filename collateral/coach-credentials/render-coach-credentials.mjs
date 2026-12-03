@@ -7,7 +7,7 @@
 //
 // Usage (from the repo root):
 //   node collateral/coach-credentials/render-coach-credentials.mjs coaches.json
-// coaches.json: [{ "first","last","title","program","division","logo" }]
+// coaches.json: [{ "first","last","title","program","division","role","logo" }]
 //   (logo is ignored: founder prefers the program name large, Dec 2 2026)
 // Back carries a QR to collegeflagshowcase.com/coaches (qr-coaches.svg,
 // the coach hub; email sign-in) — regenerate the SVG if that URL changes.
@@ -91,16 +91,20 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:"Arch
 const head = `<div class="head"><img src="${pathToFileURL(join(root, "public/logo.png"))}" alt="" /><p class="ev">College Flag Showcase<br><span>Dallas</span> &middot; Dec 11&ndash;13, 2026</p></div>`;
 
 function front(c) {
-  const p = c.program.length;
+  // Optional per-card fields: program "" hides the program line + rule;
+  // last "" leaves just the first line (e.g. "Coach"); role overrides the
+  // band label (default "College Coach"), e.g. "Event Staff", "Coaching Staff".
+  const p = (c.program ?? "").length;
   const progSize = p > 30 ? ' style="font-size:30pt"' : p > 22 ? ' style="font-size:34pt"' : "";
-  const lastSize = c.last.length > 12 ? ' style="font-size:25pt"' : "";
+  const lastSize = (c.last ?? "").length > 12 ? ' style="font-size:25pt"' : "";
   const firstSize = c.first.length > 9 ? ' style="font-size:38pt"' : "";
+  const prog = p ? `<p class="prog"${progSize}>${esc(c.program)}</p><span class="rule"></span>` : "";
   return `<section class="card"><div class="yards"></div><div class="glow"></div><div class="safe f">
   <div class="slotzone"></div>${head}
-  <div class="mid"><p class="prog"${progSize}>${esc(c.program)}</p><span class="rule"></span>
-  <p class="first"${firstSize}>${esc(c.first)}</p><p class="last"${lastSize}>${esc(c.last)}</p>
-  <p class="title">${esc(c.title)}</p></div>
-  </div><div class="band"><span class="role">College Coach</span>${c.division ? `<span class="div">${esc(c.division)}</span>` : ""}</div></section>`;
+  <div class="mid">${prog}
+  <p class="first"${firstSize}>${esc(c.first)}</p>${c.last ? `<p class="last"${lastSize}>${esc(c.last)}</p>` : ""}
+  ${c.title ? `<p class="title">${esc(c.title)}</p>` : ""}</div>
+  </div><div class="band"><span class="role">${esc(c.role || "College Coach")}</span>${c.division ? `<span class="div">${esc(c.division)}</span>` : ""}</div></section>`;
 }
 
 function blank() {
