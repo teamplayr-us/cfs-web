@@ -350,7 +350,10 @@ footer a:hover{color:var(--chalk)}
 .hub-ath.open{box-shadow:5px 5px 0 var(--navy)}
 .hub-ath-row{display:flex;align-items:stretch}
 .hub-ath-main{flex:1;display:flex;align-items:center;gap:12px;padding:12px 14px;background:none;border:0;text-align:left;cursor:pointer;color:var(--navy)}
-.hub-ath-num{flex-shrink:0;min-width:44px;font-family:var(--display);font-weight:800;font-size:22px;color:var(--red)}
+.hub-nums{flex-shrink:0;min-width:46px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;line-height:1}
+.hub-num-t{font-family:var(--display);font-weight:800;font-size:22px;color:var(--red)}
+.hub-num-c{font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.06em;color:var(--white);background:var(--navy);padding:2px 5px}
+.hub-numrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .hub-ath-id{display:flex;flex-direction:column;gap:2px;min-width:0}
 .hub-ath-name{font-family:var(--display);font-weight:800;font-size:21px;line-height:1.05;text-transform:uppercase}
 .hub-ath-sub{font-size:13.5px;color:var(--steel)}

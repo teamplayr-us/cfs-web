@@ -73,16 +73,24 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
 
   const filtered = useMemo(() => {
     if (!athletes) return [];
-    const words = query.toLowerCase().replace("#", "").split(/\s+/).filter(Boolean);
+    // "c12" / "camp 12" = camp number; a bare number matches either number.
+    const raw = query.toLowerCase().replace(/#/g, "").replace(/\bcamp\s+(\d+)/g, "c$1");
+    const words = raw.split(/\s+/).filter(Boolean);
     return athletes.filter((a) => {
       if (division && a.division !== division) return false;
       if (campOnly && !a.camp) return false;
       if (!words.length) return true;
-      const hay = [a.name, a.team, a.club, a.positions, a.hometown, a.gradYear, a.jersey]
+      const hay = [a.name, a.team, a.club, a.positions, a.hometown, a.gradYear]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
-      return words.every((w) => (/^\d{1,2}$/.test(w) ? a.jersey === w || hay.includes(w) : hay.includes(w)));
+      return words.every((w) => {
+        const camp = w.match(/^c(\d{1,3})$/);
+        if (camp) return String(a.campNumber ?? "") === camp[1];
+        if (/^\d{1,3}$/.test(w))
+          return a.jersey === w || String(a.campNumber ?? "") === w || (w.length === 4 && hay.includes(w));
+        return hay.includes(w);
+      });
     });
   }, [athletes, query, division, campOnly]);
 
@@ -99,7 +107,10 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
       <article key={a.id} className={`hub-ath${isOpen ? " open" : ""}`}>
         <div className="hub-ath-row">
           <button type="button" className="hub-ath-main" onClick={() => setOpen(isOpen ? null : a.id)} aria-expanded={isOpen}>
-            {a.jersey && <span className="hub-ath-num">#{a.jersey}</span>}
+            <span className="hub-nums">
+              {a.jersey && <span className="hub-num-t" title="Tournament number">#{a.jersey}</span>}
+              {a.campNumber !== undefined && <span className="hub-num-c" title="Camp number">C{a.campNumber}</span>}
+            </span>
             <span className="hub-ath-id">
               <span className="hub-ath-name">{a.name}</span>
               <span className="hub-ath-sub">
@@ -120,6 +131,12 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
         {isOpen && (
           <div className="hub-ath-body">
             <dl className="pool-facts">
+              {(a.jersey || a.campNumber !== undefined) && (
+                <div className="hub-numrow">
+                  <div><dt>Tournament #</dt><dd>{a.jersey ?? "Not listed"}</dd></div>
+                  <div><dt>Camp #</dt><dd>{a.campNumber ?? (a.camp ? "Assigned at check-in" : "Not in camp")}</dd></div>
+                </div>
+              )}
               {a.division && <div><dt>Division</dt><dd>{a.division}</dd></div>}
               {a.positions && <div><dt>Positions</dt><dd>{a.positions}</dd></div>}
               {a.club && <div><dt>Club</dt><dd>{a.club}</dd></div>}
@@ -187,7 +204,7 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
             <input
               type="search"
               inputMode="search"
-              placeholder="Name, team, club or jersey #"
+              placeholder="Name, team, # or C# (camp)"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Search athletes"

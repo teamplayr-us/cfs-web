@@ -15,7 +15,8 @@ const A = {
   last: "fldFJJH6yUlpuGrI2",
   team: "fldAeOyC5yJRWFciz",
   division: "fldjWbgRGlttIbPoD",
-  jersey: "fldzpthWZ9Usl1IRj",
+  jersey: "fldzpthWZ9Usl1IRj", // "Tournament #"
+  campNumber: "fld6SovlWMtffShOq", // rollup of Athlete Registrations "Camp #"
   gradYear: "fldd0mDZeTSugVrQP",
   positions: "fld6HB4oNWWL5qipE",
   club: "fldpuLtdYOsrLLeW3",
@@ -27,7 +28,7 @@ const A = {
   guardianEmail: "fldIDb3MSNb0eqqvj",
 } as const;
 const PUBLIC_FIELDS = [
-  A.name, A.team, A.division, A.jersey, A.gradYear, A.positions,
+  A.name, A.team, A.division, A.jersey, A.campNumber, A.gradYear, A.positions,
   A.club, A.hometown, A.fff, A.instagram, A.camp,
 ];
 
@@ -47,7 +48,10 @@ export interface PublicAthlete {
   name: string;
   team?: string;
   division?: string;
+  /** Tournament jersey number */
   jersey?: string;
+  /** Showcase Combine & Camp number */
+  campNumber?: number;
   gradYear?: number;
   positions?: string;
   club?: string;
@@ -119,6 +123,7 @@ export async function listEventAthletes(slug: string): Promise<PublicAthlete[]> 
       team: str(f[A.team]),
       division: sel(f[A.division]),
       jersey: str(f[A.jersey]),
+      campNumber: typeof f[A.campNumber] === "number" ? (f[A.campNumber] as number) : undefined,
       gradYear: typeof f[A.gradYear] === "number" ? (f[A.gradYear] as number) : undefined,
       positions: str(f[A.positions]),
       club: str(f[A.club]),
