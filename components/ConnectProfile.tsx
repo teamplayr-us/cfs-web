@@ -3,7 +3,8 @@
 import { useState } from "react";
 import type { FffProfile } from "@/lib/fff";
 
-const FFF_HOME = "https://www.flagfootballfinder.com";
+// Flag Football Finder's own "Create a Profile" page.
+const FFF_CREATE = "https://www.flagfootballfinder.com/athlete-profile";
 
 export default function ConnectProfile({
   token,
@@ -96,10 +97,38 @@ export default function ConnectProfile({
     );
   }
 
+  const none = list.length === 0;
+  const createBlock = (
+    <div className="pool-event">
+      <p className="reg-step-kicker">{none ? `Create ${first}'s profile` : "No profile yet?"}</p>
+      <div className="reg-card">
+        <p className="reg-fineprint">
+          {none
+            ? `We didn't find a Flag Football Finder profile for ${first}. Create one so coaches can open her film and details, then come back to this page and tap "This Is Her".`
+            : `Create ${first}'s profile on Flag Football Finder, then come back to this page to connect it.`}
+        </p>
+        <p style={{ marginTop: 16 }}>
+          <a className="btn btn-red" href={FFF_CREATE} target="_blank" rel="noopener">
+            Create Her Profile
+          </a>
+        </p>
+        {none && (
+          <p className="reg-fineprint" style={{ marginTop: 14 }}>
+            Already has one? It may be set to private or listed under a different name.
+            Search below.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <>
       {error && <p className="reg-notice">{error}</p>}
 
+      {none && createBlock}
+
+      {!none && (
       <div className="pool-event">
         <p className="reg-step-kicker">Is one of these {first}?</p>
         {list.length ? (
@@ -136,6 +165,7 @@ export default function ConnectProfile({
           Only public profiles are listed, so coaches can open them.
         </p>
       </div>
+      )}
 
       <div className="pool-event">
         <p className="reg-step-kicker">Search another name</p>
@@ -158,20 +188,7 @@ export default function ConnectProfile({
         </form>
       </div>
 
-      <div className="pool-event">
-        <p className="reg-step-kicker">No profile yet?</p>
-        <div className="reg-card">
-          <p className="reg-fineprint">
-            Create {first}&apos;s profile on Flag Football Finder, then come back to this
-            page to connect it.
-          </p>
-          <p style={{ marginTop: 16 }}>
-            <a className="btn btn-red" href={FFF_HOME} target="_blank" rel="noopener">
-              Go to Flag Football Finder
-            </a>
-          </p>
-        </div>
-      </div>
+      {list.length > 0 && createBlock}
 
       {current && (
         <p className="reg-fineprint">
