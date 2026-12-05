@@ -210,7 +210,16 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
               aria-label="Search athletes"
             />
             <div className="hub-chips">
-              <button type="button" className={!division ? "on" : ""} onClick={() => setDivision("")}>All</button>
+              <button
+                type="button"
+                className={!division && !campOnly ? "on" : ""}
+                onClick={() => {
+                  setDivision("");
+                  setCampOnly(false);
+                }}
+              >
+                All
+              </button>
               {DIVISIONS.map((d) => (
                 <button key={d} type="button" className={division === d ? "on" : ""} onClick={() => setDivision(division === d ? "" : d)}>
                   {d}

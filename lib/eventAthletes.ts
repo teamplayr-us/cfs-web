@@ -129,7 +129,8 @@ export async function listEventAthletes(slug: string): Promise<PublicAthlete[]> 
       team: str(f[A.team]),
       division: sel(f[A.division]),
       jersey: str(f[A.jersey]),
-      campNumber: typeof f[A.campNumber] === "number" ? (f[A.campNumber] as number) : undefined,
+      // The rollup reads 0 until a number is entered; camp numbers start at 1.
+      campNumber: typeof f[A.campNumber] === "number" && (f[A.campNumber] as number) > 0 ? (f[A.campNumber] as number) : undefined,
       gradYear: typeof f[A.gradYear] === "number" ? (f[A.gradYear] as number) : undefined,
       positions: str(f[A.positions]),
       club: str(f[A.club]),
