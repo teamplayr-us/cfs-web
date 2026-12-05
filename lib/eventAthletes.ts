@@ -4,6 +4,7 @@
 // registrations. Coaches only ever receive PublicAthlete fields; guardian
 // details stay server-side and are used solely for Request Contact notices.
 // "Coach Saves" holds each coach's stars, notes and contact requests.
+import { secretsMatch } from "@/lib/connectToken";
 import { parsePositions, positionLabel, type PositionCode } from "@/lib/positions";
 
 const API = "https://api.airtable.com/v0";
@@ -27,10 +28,19 @@ const A = {
   camp: "fldKqy92A1FlP0MGv",
   guardianName: "fldkJXbyum5vqe4p3",
   guardianEmail: "fldIDb3MSNb0eqqvj",
+  // Flag Football Finder link (see lib/fff.ts and /connect/[token])
+  fffId: "fldWUwawJKqV82BDD",
+  fffMatch: "fldTVpmCxjCR0Els7",
+  fffFilm: "fldaDeJz5BmgW6GWg",
+  fffAt: "fld8QsTBQyfhBvF9v",
+  connectToken: "fldRuw1EfdU0hAY76", // secret half of her family's Connect link
 } as const;
+
+/** "Needs review" links are kept for staff but never shown to coaches. */
+const FFF_REVIEW = "Needs review";
 const PUBLIC_FIELDS = [
   A.name, A.team, A.division, A.jersey, A.campNumber, A.gradYear, A.positions,
-  A.club, A.hometown, A.fff, A.instagram, A.camp,
+  A.club, A.hometown, A.fff, A.instagram, A.camp, A.fffMatch, A.fffFilm,
 ];
 
 const S = {
@@ -60,7 +70,10 @@ export interface PublicAthlete {
   positionCodes: PositionCode[];
   club?: string;
   hometown?: string;
+  /** Flag Football Finder profile URL (confirmed links only) */
   fff?: string;
+  /** Her FFF profile has film */
+  film: boolean;
   instagram?: string;
   camp: boolean;
 }
@@ -144,7 +157,9 @@ export async function listEventAthletes(slug: string): Promise<PublicAthlete[]> 
       })(),
       club: str(f[A.club]),
       hometown: str(f[A.hometown]),
-      fff: str(f[A.fff]),
+      ...(sel(f[A.fffMatch]) === FFF_REVIEW
+        ? { fff: undefined, film: false }
+        : { fff: str(f[A.fff]), film: Boolean(str(f[A.fff])) && f[A.fffFilm] === true }),
       instagram: str(f[A.instagram])?.replace(/^@/, ""),
       camp: f[A.camp] === true,
     }))
@@ -225,4 +240,67 @@ export async function upsertCoachSave(
     }),
   });
   if (!res.ok) throw new Error(`Airtable save: ${res.status} ${await res.text()}`);
+}
+
+
+/** For the family Connect page: who she is and what is linked now.
+ * Null unless `secret` matches her Connect Token. */
+export async function athleteForConnect(id: string, secret: string): Promise<{
+  id: string;
+  first: string;
+  last: string;
+  name: string;
+  gradYear?: number;
+  team?: string;
+  fff?: string;
+  fffId?: string;
+  fffMatch?: string;
+} | null> {
+  if (!/^rec[A-Za-z0-9]{14}$/.test(id)) return null;
+  const { key, baseId } = cfg();
+  const p = new URLSearchParams({ returnFieldsByFieldId: "true" });
+  const res = await fetch(`${API}/${baseId}/${ATHLETES_TABLE}/${id}?${p}`, {
+    headers: { Authorization: `Bearer ${key}` },
+    cache: "no-store",
+  });
+  if (!res.ok) return null;
+  const f = ((await res.json()) as Rec).fields ?? {};
+  if (f["fldgFaMgXq1L1PNI7"] === true) return null; // Hidden
+  if (!secretsMatch(secret, str(f[A.connectToken]))) return null;
+  const name = str(f[A.name]) ?? "";
+  return {
+    id,
+    name,
+    first: str(f[A.first]) ?? name.split(" ")[0],
+    last: str(f[A.last]) ?? name.split(" ").slice(1).join(" "),
+    gradYear: typeof f[A.gradYear] === "number" ? (f[A.gradYear] as number) : undefined,
+    team: str(f[A.team]) ?? str(f[A.club]),
+    fff: str(f[A.fff]),
+    fffId: str(f[A.fffId]),
+    fffMatch: sel(f[A.fffMatch]),
+  };
+}
+
+/** Link (or relink) her Flag Football Finder profile. */
+export async function setFffLink(
+  athleteId: string,
+  link: { fffId: string; url: string; film: boolean; match: string },
+): Promise<void> {
+  const { key, baseId } = cfg();
+  const res = await fetch(`${API}/${baseId}/${ATHLETES_TABLE}/${athleteId}`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      typecast: true,
+      fields: {
+        [A.fffId]: link.fffId,
+        [A.fff]: link.url,
+        [A.fffFilm]: link.film,
+        [A.fffMatch]: link.match,
+        [A.fffAt]: new Date().toISOString(),
+      },
+    }),
+  });
+  if (!res.ok) throw new Error(`Airtable FFF link: ${res.status} ${await res.text()}`);
+  cache = null; // show it in the hub right away (this server)
 }

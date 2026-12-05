@@ -15,6 +15,7 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
   const [query, setQuery] = useState("");
   const [division, setDivision] = useState("");
   const [campOnly, setCampOnly] = useState(false);
+  const [filmOnly, setFilmOnly] = useState(false);
   const [position, setPosition] = useState<PositionCode | "">("");
   const [open, setOpen] = useState<string | null>(null);
 
@@ -81,6 +82,7 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
     return athletes.filter((a) => {
       if (division && a.division !== division) return false;
       if (campOnly && !a.camp) return false;
+      if (filmOnly && !a.film) return false;
       if (position && !a.positionCodes?.includes(position)) return false;
       if (!words.length) return true;
       const hay = [a.name, a.team, a.club, a.positions, a.hometown, a.gradYear]
@@ -98,7 +100,7 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
         return hay.includes(w);
       });
     });
-  }, [athletes, query, division, campOnly, position]);
+  }, [athletes, query, division, campOnly, filmOnly, position]);
 
   const listed = useMemo(
     () => (athletes ?? []).filter((a) => save(a.id).saved || save(a.id).note || save(a.id).contactRequestedAt),
@@ -118,7 +120,10 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
               {a.campNumber !== undefined && <span className="hub-num-c" title="Camp shirt number">Camp {a.campNumber}</span>}
             </span>
             <span className="hub-ath-id">
-              <span className="hub-ath-name">{a.name}</span>
+              <span className="hub-ath-name">
+                {a.name}
+                {a.film && <span className="hub-film">Film</span>}
+              </span>
               <span className="hub-ath-sub">
                 {[a.team ?? a.club, a.gradYear ? `Class of ${a.gradYear}` : null].filter(Boolean).join(" · ")}
               </span>
@@ -151,7 +156,7 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
             </dl>
             {(a.fff || a.instagram) && (
               <p className="hub-links">
-                {a.fff && <a href={a.fff} target="_blank" rel="noopener">Flag Football Finder</a>}
+                {a.fff && <a href={a.fff} target="_blank" rel="noopener">{a.film ? "Film & profile on Flag Football Finder" : "Flag Football Finder profile"}</a>}
                 {a.instagram && (
                   <a href={`https://instagram.com/${encodeURIComponent(a.instagram)}`} target="_blank" rel="noopener">
                     @{a.instagram}
@@ -218,10 +223,11 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
             <div className="hub-chips">
               <button
                 type="button"
-                className={!division && !campOnly && !position ? "on" : ""}
+                className={!division && !campOnly && !filmOnly && !position ? "on" : ""}
                 onClick={() => {
                   setDivision("");
                   setCampOnly(false);
+                  setFilmOnly(false);
                   setPosition("");
                 }}
               >
@@ -234,6 +240,9 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
               ))}
               <button type="button" className={campOnly ? "on" : ""} onClick={() => setCampOnly(!campOnly)}>
                 Camp
+              </button>
+              <button type="button" className={filmOnly ? "on" : ""} onClick={() => setFilmOnly(!filmOnly)}>
+                Film
               </button>
             </div>
             <div className="hub-chips" aria-label="Position">
