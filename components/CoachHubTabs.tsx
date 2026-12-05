@@ -115,7 +115,7 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
           <button type="button" className="hub-ath-main" onClick={() => setOpen(isOpen ? null : a.id)} aria-expanded={isOpen}>
             <span className="hub-nums">
               {a.jersey && <span className="hub-num-t" title="Tournament number">#{a.jersey}</span>}
-              {a.campNumber !== undefined && <span className="hub-num-c" title="Camp shirt number">C{a.campNumber}</span>}
+              {a.campNumber !== undefined && <span className="hub-num-c" title="Camp shirt number">Camp {a.campNumber}</span>}
             </span>
             <span className="hub-ath-id">
               <span className="hub-ath-name">{a.name}</span>
@@ -210,7 +210,7 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
             <input
               type="search"
               inputMode="search"
-              placeholder="Name, team, position, # or C#"
+              placeholder="Search name, team, position or number"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Search athletes"
