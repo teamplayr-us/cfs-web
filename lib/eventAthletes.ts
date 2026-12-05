@@ -4,6 +4,7 @@
 // registrations. Coaches only ever receive PublicAthlete fields; guardian
 // details stay server-side and are used solely for Request Contact notices.
 // "Coach Saves" holds each coach's stars, notes and contact requests.
+import { parsePositions, positionLabel, type PositionCode } from "@/lib/positions";
 
 const API = "https://api.airtable.com/v0";
 const ATHLETES_TABLE = "tblPrD8mP1KrSCYDC";
@@ -53,7 +54,10 @@ export interface PublicAthlete {
   /** Showcase Combine & Camp number */
   campNumber?: number;
   gradYear?: number;
+  /** Display string, standardized ("QB, Center, Rusher") */
   positions?: string;
+  /** Standardized position codes for filtering */
+  positionCodes: PositionCode[];
   club?: string;
   hometown?: string;
   fff?: string;
@@ -132,7 +136,12 @@ export async function listEventAthletes(slug: string): Promise<PublicAthlete[]> 
       // The rollup reads 0 until a number is entered; camp numbers start at 1.
       campNumber: typeof f[A.campNumber] === "number" && (f[A.campNumber] as number) > 0 ? (f[A.campNumber] as number) : undefined,
       gradYear: typeof f[A.gradYear] === "number" ? (f[A.gradYear] as number) : undefined,
-      positions: str(f[A.positions]),
+      ...(() => {
+        const raw = str(f[A.positions]);
+        const codes = parsePositions(raw);
+        // Keep the original text if nothing in it was recognized.
+        return { positionCodes: codes, positions: codes.length ? codes.map(positionLabel).join(", ") : raw };
+      })(),
       club: str(f[A.club]),
       hometown: str(f[A.hometown]),
       fff: str(f[A.fff]),

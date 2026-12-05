@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { CoachSave, PublicAthlete } from "@/lib/eventAthletes";
+import { POSITIONS, positionCode, type PositionCode } from "@/lib/positions";
 
 type Tab = "athletes" | "list" | "schedule";
 const DIVISIONS = ["12U", "14U", "16U", "18U"];
@@ -14,6 +15,7 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
   const [query, setQuery] = useState("");
   const [division, setDivision] = useState("");
   const [campOnly, setCampOnly] = useState(false);
+  const [position, setPosition] = useState<PositionCode | "">("");
   const [open, setOpen] = useState<string | null>(null);
 
   useEffect(() => {
@@ -79,6 +81,7 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
     return athletes.filter((a) => {
       if (division && a.division !== division) return false;
       if (campOnly && !a.camp) return false;
+      if (position && !a.positionCodes?.includes(position)) return false;
       if (!words.length) return true;
       const hay = [a.name, a.team, a.club, a.positions, a.hometown, a.gradYear]
         .filter(Boolean)
@@ -89,10 +92,13 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
         if (camp) return String(a.campNumber ?? "") === camp[1];
         if (/^\d{1,3}$/.test(w))
           return a.jersey === w || String(a.campNumber ?? "") === w || (w.length === 4 && hay.includes(w));
+        // "qb", "center", "safety", "cb"... match the standardized position.
+        const pos = positionCode(w);
+        if (pos && a.positionCodes?.includes(pos)) return true;
         return hay.includes(w);
       });
     });
-  }, [athletes, query, division, campOnly]);
+  }, [athletes, query, division, campOnly, position]);
 
   const listed = useMemo(
     () => (athletes ?? []).filter((a) => save(a.id).saved || save(a.id).note || save(a.id).contactRequestedAt),
@@ -204,7 +210,7 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
             <input
               type="search"
               inputMode="search"
-              placeholder="Name, team, # or C# (camp)"
+              placeholder="Name, team, position, # or C#"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Search athletes"
@@ -212,10 +218,11 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
             <div className="hub-chips">
               <button
                 type="button"
-                className={!division && !campOnly ? "on" : ""}
+                className={!division && !campOnly && !position ? "on" : ""}
                 onClick={() => {
                   setDivision("");
                   setCampOnly(false);
+                  setPosition("");
                 }}
               >
                 All
@@ -228,6 +235,18 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
               <button type="button" className={campOnly ? "on" : ""} onClick={() => setCampOnly(!campOnly)}>
                 Camp
               </button>
+            </div>
+            <div className="hub-chips" aria-label="Position">
+              {POSITIONS.map((p) => (
+                <button
+                  key={p.code}
+                  type="button"
+                  className={position === p.code ? "on" : ""}
+                  onClick={() => setPosition(position === p.code ? "" : p.code)}
+                >
+                  {p.label}
+                </button>
+              ))}
             </div>
             <p className="reg-fineprint">{filtered.length} athlete{filtered.length === 1 ? "" : "s"}</p>
           </div>
