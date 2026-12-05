@@ -23,11 +23,14 @@ export async function POST(req: Request) {
   if (body.search) {
     const first = String(body.search.first ?? "").slice(0, 60);
     const last = String(body.search.last ?? "").slice(0, 60);
-    const profiles = await searchFffProfiles(first, last, athlete.gradYear).catch((err) => {
+    let reason = "";
+    const profiles = await searchFffProfiles(first, last, athlete.gradYear).catch((err: Error) => {
       console.error("FFF search failed", err);
+      reason = err.message; // e.g. "FFF search: 403" (no secrets)
       return null;
     });
-    if (!profiles) return NextResponse.json({ error: "Search isn't working right now. Try again shortly." }, { status: 502 });
+    if (!profiles)
+      return NextResponse.json({ error: "Search isn't working right now. Try again shortly.", code: reason }, { status: 502 });
     return NextResponse.json({ profiles });
   }
 
