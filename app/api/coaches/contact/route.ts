@@ -12,7 +12,6 @@ import {
   sendEmail,
   TRAIL_BCC,
 } from "@/lib/email";
-import { CONTACT_EMAIL } from "@/data/links";
 
 export const runtime = "nodejs";
 
@@ -49,18 +48,25 @@ export async function POST(req: Request) {
     : "Hello,";
 
   if (athlete.guardianEmail) {
+    const coachRef = `Coach ${coach.last || coachName}`;
+    const mailto = `mailto:${coach.email}?subject=${encodeURIComponent(
+      `${athlete.name} – College Flag Showcase – Dallas`,
+    )}`;
     await sendEmail({
       to: athlete.guardianEmail,
+      // Replies go straight to the coach, not to us.
       replyTo: coach.email,
       bcc: TRAIL_BCC,
-      subject: `A college coach would like to connect about ${athlete.first}`,
+      subject: `${coachRef} from ${coach.program} would like to connect about ${athlete.first}`,
       html: emailLayout(
         "A College Coach Would Like to Connect",
         `<p>${greeting}</p>
-         <p><b>${escapeHtml(coachLine)}</b> is attending College Flag Showcase &ndash; Dallas as a registered college coach and asked us to let you know they would like to connect with your family about ${escapeHtml(athlete.first)}.</p>
-         <p>If you would like to talk, reply to this email or write to Coach ${escapeHtml(coach.last || coachName)} directly at <a href="mailto:${escapeHtml(coach.email)}">${escapeHtml(coach.email)}</a>. Whether and when you respond is entirely your choice.</p>
-         <p style="font-size:13px;color:#5C5A5E;">${COMPLIANCE}</p>
-         <p style="font-size:13px;color:#5C5A5E;">Questions? Write to us at ${CONTACT_EMAIL}.</p>`,
+         <p><b>${escapeHtml(coachLine)}</b> is attending College Flag Showcase &ndash; Dallas as a registered college coach and would like to connect with your family about ${escapeHtml(athlete.first)}.</p>
+         <p>If you&rsquo;re interested, email ${escapeHtml(coachRef)} directly. You or ${escapeHtml(athlete.first)} can write; replying to this email also goes straight to the coach.</p>
+         <p style="margin:22px 0;"><a href="${escapeHtml(mailto)}" style="display:inline-block;background:#FF2D8E;color:#FFFFFF;padding:14px 28px;font-weight:bold;text-decoration:none;text-transform:uppercase;letter-spacing:1px;">Email ${escapeHtml(coachRef)}</a></p>
+         <p><a href="mailto:${escapeHtml(coach.email)}">${escapeHtml(coach.email)}</a></p>
+         <p>Whether and when you respond is entirely your choice.</p>
+         <p style="font-size:13px;color:#5C5A5E;">${COMPLIANCE}</p>`,
       ),
     });
   }
