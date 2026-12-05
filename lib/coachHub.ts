@@ -51,8 +51,19 @@ export const hubLinkToken = (email: string) => sign(email, LINK_TTL_MS);
 export const hubSessionToken = (email: string) =>
   sign(email, HUB_SESSION_TTL_MS);
 
+// Every hub action checks who the coach is. Remember the answer for a few
+// minutes so a star tap costs one Airtable call (the save), not two —
+// Airtable allows 5 requests a second per base, shared with the whole site.
+const coachCache = new Map<string, { at: number; coach: CoachRsvp }>();
+const COACH_CACHE_MS = 5 * 60_000;
+
 /** The signed-in college coach for this request, or null. */
 export async function hubCoach(): Promise<CoachRsvp | null> {
   const email = verifyHubToken(cookies().get(HUB_COOKIE)?.value);
-  return email ? findCoachByEmail(email).catch(() => null) : null;
+  if (!email) return null;
+  const hit = coachCache.get(email);
+  if (hit && Date.now() - hit.at < COACH_CACHE_MS) return hit.coach;
+  const coach = await findCoachByEmail(email).catch(() => null);
+  if (coach) coachCache.set(email, { at: Date.now(), coach });
+  return coach;
 }

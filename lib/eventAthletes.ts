@@ -77,7 +77,11 @@ function cfg() {
 
 type Rec = { id: string; fields: Record<string, unknown> };
 
-async function listAll(table: string, params: URLSearchParams): Promise<Rec[]> {
+async function listAll(
+  table: string,
+  params: URLSearchParams,
+  revalidate?: number,
+): Promise<Rec[]> {
   const { key, baseId } = cfg();
   const out: Rec[] = [];
   let offset: string | undefined;
@@ -88,7 +92,7 @@ async function listAll(table: string, params: URLSearchParams): Promise<Rec[]> {
     if (offset) p.set("offset", offset);
     const res = await fetch(`${API}/${baseId}/${table}?${p}`, {
       headers: { Authorization: `Bearer ${key}` },
-      cache: "no-store",
+      ...(revalidate ? { next: { revalidate } } : { cache: "no-store" as const }),
     });
     if (!res.ok) throw new Error(`Airtable ${table}: ${res.status}`);
     const page = (await res.json()) as { records: Rec[]; offset?: string };
@@ -103,7 +107,9 @@ const sel = (v: unknown) =>
   typeof v === "string" ? v : v && typeof v === "object" && "name" in v ? String((v as { name: unknown }).name) : undefined;
 const q = (s: string) => s.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
-// Short in-memory cache: the directory changes only when we re-import.
+// The directory changes only when we re-import or add camp numbers, so it is
+// cached for a minute: in Next's shared data cache (one Airtable read a minute
+// for every coach, whichever server answers) and in memory on each server.
 let cache: { at: number; slug: string; athletes: PublicAthlete[] } | null = null;
 const CACHE_MS = 60_000;
 
@@ -115,7 +121,7 @@ export async function listEventAthletes(slug: string): Promise<PublicAthlete[]> 
     filterByFormula: `AND({Event Slug} = '${q(slug)}', NOT({Hidden}))`,
   });
   for (const f of PUBLIC_FIELDS) params.append("fields[]", f);
-  const recs = await listAll(ATHLETES_TABLE, params);
+  const recs = await listAll(ATHLETES_TABLE, params, 60);
   const athletes = recs
     .map(({ id, fields: f }): PublicAthlete => ({
       id,
