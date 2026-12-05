@@ -336,3 +336,29 @@ footer a:hover{color:var(--chalk)}
 .rsvp-confirm p{font-size:16px;line-height:1.45;color:var(--navy)}
 .rsvp-confirm-actions{display:flex;flex-wrap:wrap;gap:10px}
 .rsvp-confirm-actions .btn{flex:1 1 180px;justify-content:center}
+/* Coach hub (/coaches) */
+.hub-tabs{display:flex;gap:6px;margin:0 0 18px;border-bottom:3px solid var(--navy)}
+.hub-tabs button{flex:1;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:17px;padding:12px 6px;background:transparent;border:0;color:var(--steel);cursor:pointer}
+.hub-tabs button.on{background:var(--navy);color:var(--chalk)}
+.hub-filters{padding:4px 0 10px;margin-bottom:6px}
+.hub-filters input{width:100%;font-size:16px;padding:12px 14px;border:3px solid var(--navy);background:var(--white);border-radius:0}
+.hub-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.hub-chips button{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:8px 12px;border:2px solid var(--navy);background:var(--white);color:var(--navy);cursor:pointer}
+.hub-chips button.on{background:var(--red);border-color:var(--red);color:var(--white)}
+.hub-list{display:grid;gap:10px}
+.hub-ath{background:var(--white);border:2px solid var(--navy)}
+.hub-ath.open{box-shadow:5px 5px 0 var(--navy)}
+.hub-ath-row{display:flex;align-items:stretch}
+.hub-ath-main{flex:1;display:flex;align-items:center;gap:12px;padding:12px 14px;background:none;border:0;text-align:left;cursor:pointer;color:var(--navy)}
+.hub-ath-num{flex-shrink:0;min-width:44px;font-family:var(--display);font-weight:800;font-size:22px;color:var(--red)}
+.hub-ath-id{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hub-ath-name{font-family:var(--display);font-weight:800;font-size:21px;line-height:1.05;text-transform:uppercase}
+.hub-ath-sub{font-size:13.5px;color:var(--steel)}
+.hub-star{flex-shrink:0;width:56px;font-size:26px;background:none;border:0;border-left:2px solid var(--line);color:var(--steel);cursor:pointer}
+.hub-star.on{color:var(--red)}
+.hub-ath-body{padding:4px 14px 16px;display:grid;gap:14px;border-top:2px solid var(--line)}
+.hub-links{display:flex;flex-wrap:wrap;gap:14px;font-weight:600}
+.hub-note span{display:block;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--steel);margin-bottom:6px}
+.hub-note textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--navy);border-radius:0;resize:vertical}
+.hub-contact{justify-self:start;padding:12px 20px;font-size:16px;cursor:pointer}
+.hub-done{font-size:14px;font-weight:600;color:var(--navy);background:var(--chalk);padding:10px 12px;border-left:4px solid var(--red)}

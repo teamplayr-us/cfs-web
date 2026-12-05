@@ -1,0 +1,207 @@
+// Athlete directory for the college coach hub (/coaches).
+// Airtable "Event Athletes" table: one row per athlete at an event, built by
+// merging the Zorts Showcase-division rosters with Combine & Camp
+// registrations. Coaches only ever receive PublicAthlete fields; guardian
+// details stay server-side and are used solely for Request Contact notices.
+// "Coach Saves" holds each coach's stars, notes and contact requests.
+
+const API = "https://api.airtable.com/v0";
+const ATHLETES_TABLE = "tblPrD8mP1KrSCYDC";
+const SAVES_TABLE = "tbl8BooUTkZGJctn1";
+
+const A = {
+  name: "fldugKEvRrh9cpdhu",
+  first: "fldGBbkHXljsLvLLa",
+  last: "fldFJJH6yUlpuGrI2",
+  team: "fldAeOyC5yJRWFciz",
+  division: "fldjWbgRGlttIbPoD",
+  jersey: "fldzpthWZ9Usl1IRj",
+  gradYear: "fldd0mDZeTSugVrQP",
+  positions: "fld6HB4oNWWL5qipE",
+  club: "fldpuLtdYOsrLLeW3",
+  hometown: "fld7nfsiCILLNrmxO",
+  fff: "flddYxPntQ3hTIuz8",
+  instagram: "fldDrvkbOx3rT2XFY",
+  camp: "fldKqy92A1FlP0MGv",
+  guardianName: "fldkJXbyum5vqe4p3",
+  guardianEmail: "fldIDb3MSNb0eqqvj",
+} as const;
+const PUBLIC_FIELDS = [
+  A.name, A.team, A.division, A.jersey, A.gradYear, A.positions,
+  A.club, A.hometown, A.fff, A.instagram, A.camp,
+];
+
+const S = {
+  key: "fldKSYGKOBOh3pyUo",
+  coachEmail: "fldKtTghrZrKtSasr",
+  coach: "fldjTmVe7cVh8wDhm",
+  athlete: "fldP5pDc5G696tR9U",
+  saved: "fldPHASYWgVmvDX4a",
+  note: "fldunE1cm4mJkpOpf",
+  contactAt: "fldWCcRHAN61kIGLg",
+  updatedAt: "fld7nyPi1mAmTw7zP",
+} as const;
+
+export interface PublicAthlete {
+  id: string;
+  name: string;
+  team?: string;
+  division?: string;
+  jersey?: string;
+  gradYear?: number;
+  positions?: string;
+  club?: string;
+  hometown?: string;
+  fff?: string;
+  instagram?: string;
+  camp: boolean;
+}
+
+export interface CoachSave {
+  athleteId: string;
+  saved: boolean;
+  note: string;
+  contactRequestedAt: string | null;
+}
+
+function cfg() {
+  const key = process.env.AIRTABLE_API_KEY;
+  const baseId = process.env.AIRTABLE_BASE_ID;
+  if (!key || !baseId) throw new Error("Airtable is not configured");
+  return { key, baseId };
+}
+
+type Rec = { id: string; fields: Record<string, unknown> };
+
+async function listAll(table: string, params: URLSearchParams): Promise<Rec[]> {
+  const { key, baseId } = cfg();
+  const out: Rec[] = [];
+  let offset: string | undefined;
+  do {
+    const p = new URLSearchParams(params);
+    p.set("returnFieldsByFieldId", "true");
+    p.set("pageSize", "100");
+    if (offset) p.set("offset", offset);
+    const res = await fetch(`${API}/${baseId}/${table}?${p}`, {
+      headers: { Authorization: `Bearer ${key}` },
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`Airtable ${table}: ${res.status}`);
+    const page = (await res.json()) as { records: Rec[]; offset?: string };
+    out.push(...page.records);
+    offset = page.offset;
+  } while (offset);
+  return out;
+}
+
+const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : undefined);
+const sel = (v: unknown) =>
+  typeof v === "string" ? v : v && typeof v === "object" && "name" in v ? String((v as { name: unknown }).name) : undefined;
+const q = (s: string) => s.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+
+// Short in-memory cache: the directory changes only when we re-import.
+let cache: { at: number; slug: string; athletes: PublicAthlete[] } | null = null;
+const CACHE_MS = 60_000;
+
+/** Every visible athlete at an event, public fields only, sorted by name. */
+export async function listEventAthletes(slug: string): Promise<PublicAthlete[]> {
+  if (cache && cache.slug === slug && Date.now() - cache.at < CACHE_MS)
+    return cache.athletes;
+  const params = new URLSearchParams({
+    filterByFormula: `AND({Event Slug} = '${q(slug)}', NOT({Hidden}))`,
+  });
+  for (const f of PUBLIC_FIELDS) params.append("fields[]", f);
+  const recs = await listAll(ATHLETES_TABLE, params);
+  const athletes = recs
+    .map(({ id, fields: f }): PublicAthlete => ({
+      id,
+      name: str(f[A.name]) ?? "",
+      team: str(f[A.team]),
+      division: sel(f[A.division]),
+      jersey: str(f[A.jersey]),
+      gradYear: typeof f[A.gradYear] === "number" ? (f[A.gradYear] as number) : undefined,
+      positions: str(f[A.positions]),
+      club: str(f[A.club]),
+      hometown: str(f[A.hometown]),
+      fff: str(f[A.fff]),
+      instagram: str(f[A.instagram])?.replace(/^@/, ""),
+      camp: f[A.camp] === true,
+    }))
+    .filter((a) => a.name)
+    .sort((a, b) => a.name.localeCompare(b.name));
+  cache = { at: Date.now(), slug, athletes };
+  return athletes;
+}
+
+/** Server-only: the details needed to notify an athlete's family. */
+export async function athleteContact(id: string): Promise<{
+  name: string;
+  first: string;
+  team?: string;
+  guardianName?: string;
+  guardianEmail?: string;
+} | null> {
+  if (!/^rec[A-Za-z0-9]{14}$/.test(id)) return null;
+  const { key, baseId } = cfg();
+  const p = new URLSearchParams({ returnFieldsByFieldId: "true" });
+  const res = await fetch(`${API}/${baseId}/${ATHLETES_TABLE}/${id}?${p}`, {
+    headers: { Authorization: `Bearer ${key}` },
+    cache: "no-store",
+  });
+  if (!res.ok) return null;
+  const f = ((await res.json()) as Rec).fields ?? {};
+  if (f["fldgFaMgXq1L1PNI7"] === true) return null; // Hidden
+  const name = str(f[A.name]) ?? "";
+  return {
+    name,
+    first: str(f[A.first]) ?? name.split(" ")[0],
+    team: str(f[A.team]) ?? str(f[A.club]),
+    guardianName: str(f[A.guardianName]),
+    guardianEmail: str(f[A.guardianEmail]),
+  };
+}
+
+/** A coach's stars, notes and contact requests, keyed by athlete id. */
+export async function listCoachSaves(coachEmail: string): Promise<CoachSave[]> {
+  const params = new URLSearchParams({
+    filterByFormula: `LOWER({Coach Email}) = '${q(coachEmail.toLowerCase())}'`,
+  });
+  for (const f of [S.athlete, S.saved, S.note, S.contactAt]) params.append("fields[]", f);
+  const recs = await listAll(SAVES_TABLE, params);
+  return recs
+    .map(({ fields: f }) => ({
+      athleteId: ((f[S.athlete] as string[] | undefined) ?? [])[0] ?? "",
+      saved: f[S.saved] === true,
+      note: str(f[S.note]) ?? "",
+      contactRequestedAt: str(f[S.contactAt]) ?? null,
+    }))
+    .filter((s) => s.athleteId);
+}
+
+/** Create or update this coach's row for one athlete (matched on Key). */
+export async function upsertCoachSave(
+  coach: { email: string; id: string },
+  athleteId: string,
+  patch: { saved?: boolean; note?: string; contactRequestedAt?: string },
+): Promise<void> {
+  const { key, baseId } = cfg();
+  const fields: Record<string, unknown> = {
+    [S.key]: `${coach.email.toLowerCase()}|${athleteId}`,
+    [S.coachEmail]: coach.email.toLowerCase(),
+    [S.coach]: [coach.id],
+    [S.athlete]: [athleteId],
+    [S.updatedAt]: new Date().toISOString(),
+  };
+  if (patch.saved !== undefined) fields[S.saved] = patch.saved;
+  if (patch.note !== undefined) fields[S.note] = patch.note;
+  if (patch.contactRequestedAt) fields[S.contactAt] = patch.contactRequestedAt;
+  const res = await fetch(`${API}/${baseId}/${SAVES_TABLE}`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      performUpsert: { fieldsToMergeOn: [S.key] },
+      records: [{ fields }],
+    }),
+  });
+  if (!res.ok) throw new Error(`Airtable save: ${res.status} ${await res.text()}`);
+}

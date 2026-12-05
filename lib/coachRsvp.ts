@@ -12,6 +12,7 @@ export const RSVP_FIELD = {
   first: "fldNjZFox9FVxi5cZ",
   last: "fldoe7n1csAhlHNo6",
   email: "fld4L5p35saiU7wPw",
+  role: "fldQZh36x6uGV7mle",
   tent: "fldiWWTASldaYWD5w",
   token: "fldqEf9SnAuTXTZfh",
   combine: "fldsd6CssnRxcILjF",
@@ -65,6 +66,8 @@ export interface CoachRsvp extends RsvpAnswers {
   last: string;
   program: string;
   email: string;
+  /** e.g. Head Coach (free text from registration) */
+  role: string;
   /** Personal RSVP link token (/colleges/rsvp/<token>) */
   token: string;
   /** ISO time of the last RSVP, or null if they haven't responded */
@@ -109,6 +112,7 @@ function toCoach(rec: { id: string; fields?: Record<string, unknown> }): CoachRs
     last: s(RSVP_FIELD.last).trim(),
     program: s(RSVP_FIELD.program).trim(),
     email: s(RSVP_FIELD.email).trim(),
+    role: s(RSVP_FIELD.role).trim(),
     token: s(RSVP_FIELD.token).trim(),
     tent: f[RSVP_FIELD.tent] === true,
     combine: f[RSVP_FIELD.combine] === true,

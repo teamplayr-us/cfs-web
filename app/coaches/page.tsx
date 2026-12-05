@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import GuestPoolSignIn from "@/components/GuestPoolSignIn";
+import CoachHubTabs from "@/components/CoachHubTabs";
 import { EVENTS } from "@/data/events";
 import { CONTACT_EMAIL } from "@/data/links";
 import { findCoachByEmail, RSVP_EVENTS } from "@/lib/coachRsvp";
@@ -10,8 +11,9 @@ import { HUB_COOKIE, verifyHubToken } from "@/lib/coachHub";
 
 // College coach hub — the target of the QR code on the printed Dallas
 // coach credentials (collegeflagshowcase.com/coaches). Registered college
-// coaches sign in by emailed link. Athlete info is planned; the founder
-// decides what it shows before it's added.
+// coaches sign in by emailed link, then browse the event's athletes (Event
+// Athletes table), star them, keep private notes and request contact (the
+// family is emailed the coach's details; coaches never see family contacts).
 
 export const dynamic = "force-dynamic";
 
@@ -94,6 +96,9 @@ export default async function CoachHubPage({ searchParams }: Props) {
             </p>
           </div>
 
+          <CoachHubTabs
+            schedule={
+              <>
           <div className="pool-event">
             <p className="reg-step-kicker">Weekend schedule · All times Central</p>
             <div className="pool-grid">
@@ -142,6 +147,10 @@ export default async function CoachHubPage({ searchParams }: Props) {
               )}
             </div>
           </div>
+
+              </>
+            }
+          />
 
           <p className="reg-fineprint pool-foot">
             Questions on site? Email{" "}

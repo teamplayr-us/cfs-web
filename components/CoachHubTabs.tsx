@@ -1,0 +1,223 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import type { CoachSave, PublicAthlete } from "@/lib/eventAthletes";
+
+type Tab = "athletes" | "list" | "schedule";
+const DIVISIONS = ["12U", "14U", "16U", "18U"];
+
+export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }) {
+  const [tab, setTab] = useState<Tab>("athletes");
+  const [athletes, setAthletes] = useState<PublicAthlete[] | null>(null);
+  const [saves, setSaves] = useState<Record<string, CoachSave>>({});
+  const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [division, setDivision] = useState("");
+  const [campOnly, setCampOnly] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/coaches/athletes")
+      .then(async (r) => {
+        const body = await r.json();
+        if (!r.ok) throw new Error(body.error ?? "Couldn't load athletes.");
+        setAthletes(body.athletes);
+        setSaves(Object.fromEntries((body.saves as CoachSave[]).map((s) => [s.athleteId, s])));
+      })
+      .catch((e: Error) => setError(e.message));
+  }, []);
+
+  const save = (id: string): CoachSave =>
+    saves[id] ?? { athleteId: id, saved: false, note: "", contactRequestedAt: null };
+
+  async function post(path: string, body: object) {
+    const r = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const json = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(json.error ?? "Something went wrong.");
+    return json;
+  }
+
+  function toggleStar(id: string) {
+    const next = { ...save(id), saved: !save(id).saved };
+    setSaves((s) => ({ ...s, [id]: next }));
+    post("/api/coaches/saves", { athleteId: id, saved: next.saved }).catch(() =>
+      setSaves((s) => ({ ...s, [id]: { ...next, saved: !next.saved } })),
+    );
+  }
+
+  function saveNote(id: string, note: string) {
+    if (note === save(id).note) return;
+    setSaves((s) => ({ ...s, [id]: { ...save(id), note } }));
+    post("/api/coaches/saves", { athleteId: id, note }).catch(() => undefined);
+  }
+
+  async function requestContact(a: PublicAthlete) {
+    const ok = window.confirm(
+      `Request contact with ${a.name}?\n\nWe'll email her parent or guardian your name, program and email so the family can reach out to you.`,
+    );
+    if (!ok) return;
+    try {
+      const res = await post("/api/coaches/contact", { athleteId: a.id });
+      setSaves((s) => ({
+        ...s,
+        [a.id]: { ...save(a.id), saved: true, contactRequestedAt: res.at },
+      }));
+    } catch (e) {
+      window.alert((e as Error).message);
+    }
+  }
+
+  const filtered = useMemo(() => {
+    if (!athletes) return [];
+    const words = query.toLowerCase().replace("#", "").split(/\s+/).filter(Boolean);
+    return athletes.filter((a) => {
+      if (division && a.division !== division) return false;
+      if (campOnly && !a.camp) return false;
+      if (!words.length) return true;
+      const hay = [a.name, a.team, a.club, a.positions, a.hometown, a.gradYear, a.jersey]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return words.every((w) => (/^\d{1,2}$/.test(w) ? a.jersey === w || hay.includes(w) : hay.includes(w)));
+    });
+  }, [athletes, query, division, campOnly]);
+
+  const listed = useMemo(
+    () => (athletes ?? []).filter((a) => save(a.id).saved || save(a.id).note || save(a.id).contactRequestedAt),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [athletes, saves],
+  );
+
+  const card = (a: PublicAthlete) => {
+    const s = save(a.id);
+    const isOpen = open === a.id;
+    return (
+      <article key={a.id} className={`hub-ath${isOpen ? " open" : ""}`}>
+        <div className="hub-ath-row">
+          <button type="button" className="hub-ath-main" onClick={() => setOpen(isOpen ? null : a.id)} aria-expanded={isOpen}>
+            {a.jersey && <span className="hub-ath-num">#{a.jersey}</span>}
+            <span className="hub-ath-id">
+              <span className="hub-ath-name">{a.name}</span>
+              <span className="hub-ath-sub">
+                {[a.team ?? a.club, a.gradYear ? `Class of ${a.gradYear}` : null].filter(Boolean).join(" · ")}
+              </span>
+            </span>
+          </button>
+          <button
+            type="button"
+            className={`hub-star${s.saved ? " on" : ""}`}
+            onClick={() => toggleStar(a.id)}
+            aria-pressed={s.saved}
+            aria-label={s.saved ? `Remove ${a.name} from my list` : `Save ${a.name} to my list`}
+          >
+            {s.saved ? "★" : "☆"}
+          </button>
+        </div>
+        {isOpen && (
+          <div className="hub-ath-body">
+            <dl className="pool-facts">
+              {a.division && <div><dt>Division</dt><dd>{a.division}</dd></div>}
+              {a.positions && <div><dt>Positions</dt><dd>{a.positions}</dd></div>}
+              {a.club && <div><dt>Club</dt><dd>{a.club}</dd></div>}
+              {a.hometown && <div><dt>Hometown</dt><dd>{a.hometown}</dd></div>}
+              {a.camp && <div><dt>Showcase Combine &amp; Camp</dt><dd>Registered</dd></div>}
+            </dl>
+            {(a.fff || a.instagram) && (
+              <p className="hub-links">
+                {a.fff && <a href={a.fff} target="_blank" rel="noopener">Flag Football Finder</a>}
+                {a.instagram && (
+                  <a href={`https://instagram.com/${encodeURIComponent(a.instagram)}`} target="_blank" rel="noopener">
+                    @{a.instagram}
+                  </a>
+                )}
+              </p>
+            )}
+            <label className="hub-note">
+              <span>My private note</span>
+              <textarea
+                defaultValue={s.note}
+                rows={3}
+                placeholder="Only you can see this"
+                onBlur={(e) => saveNote(a.id, e.target.value)}
+              />
+            </label>
+            {s.contactRequestedAt ? (
+              <p className="hub-done">
+                Contact requested {new Date(s.contactRequestedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}. Her family has your details.
+              </p>
+            ) : (
+              <button type="button" className="btn btn-red hub-contact" onClick={() => requestContact(a)}>
+                Request Contact
+              </button>
+            )}
+          </div>
+        )}
+      </article>
+    );
+  };
+
+  return (
+    <div className="hub">
+      <div className="hub-tabs" role="tablist">
+        {(
+          [
+            ["athletes", "Athletes"],
+            ["list", `My List${listed.length ? ` (${listed.length})` : ""}`],
+            ["schedule", "Schedule"],
+          ] as [Tab, string][]
+        ).map(([k, label]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "schedule" && schedule}
+
+      {tab !== "schedule" && error && <p className="reg-notice">{error}</p>}
+      {tab !== "schedule" && !error && !athletes && <p className="reg-fineprint">Loading athletes…</p>}
+
+      {tab === "athletes" && athletes && (
+        <>
+          <div className="hub-filters">
+            <input
+              type="search"
+              inputMode="search"
+              placeholder="Name, team, club or jersey #"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label="Search athletes"
+            />
+            <div className="hub-chips">
+              <button type="button" className={!division ? "on" : ""} onClick={() => setDivision("")}>All</button>
+              {DIVISIONS.map((d) => (
+                <button key={d} type="button" className={division === d ? "on" : ""} onClick={() => setDivision(division === d ? "" : d)}>
+                  {d}
+                </button>
+              ))}
+              <button type="button" className={campOnly ? "on" : ""} onClick={() => setCampOnly(!campOnly)}>
+                Camp
+              </button>
+            </div>
+            <p className="reg-fineprint">{filtered.length} athlete{filtered.length === 1 ? "" : "s"}</p>
+          </div>
+          <div className="hub-list">{filtered.map(card)}</div>
+        </>
+      )}
+
+      {tab === "list" && athletes && (
+        listed.length ? (
+          <div className="hub-list">{listed.map(card)}</div>
+        ) : (
+          <div className="reg-card">
+            <p className="reg-fineprint">Tap ☆ on any athlete to save her here. Your list and notes are private to you.</p>
+          </div>
+        )
+      )}
+    </div>
+  );
+}

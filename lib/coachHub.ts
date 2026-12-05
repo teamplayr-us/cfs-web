@@ -4,6 +4,8 @@
 // but a separate signing key and cookie so neither unlocks the other).
 
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { cookies } from "next/headers";
+import { findCoachByEmail, type CoachRsvp } from "@/lib/coachRsvp";
 
 export const HUB_COOKIE = "cfs_coach_hub";
 const LINK_TTL_MS = 1000 * 60 * 60 * 24; // sign-in link: 24 hours
@@ -48,3 +50,9 @@ export function verifyHubToken(token: string | undefined): string | null {
 export const hubLinkToken = (email: string) => sign(email, LINK_TTL_MS);
 export const hubSessionToken = (email: string) =>
   sign(email, HUB_SESSION_TTL_MS);
+
+/** The signed-in college coach for this request, or null. */
+export async function hubCoach(): Promise<CoachRsvp | null> {
+  const email = verifyHubToken(cookies().get(HUB_COOKIE)?.value);
+  return email ? findCoachByEmail(email).catch(() => null) : null;
+}
