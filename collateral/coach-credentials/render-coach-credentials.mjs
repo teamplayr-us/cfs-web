@@ -67,6 +67,13 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:"Arch
 .write{margin-top:.25in;width:3.1in;display:flex;flex-direction:column;gap:.22in}
 .write .ln{border-bottom:2px solid rgba(247,245,246,.55);height:.42in;position:relative}
 .write .ln span{position:absolute;left:0;bottom:-.2in;font-family:"JBM",monospace;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:#8A848C}
+/* fold-over: agenda panel (upside down) above the name panel, fold at the top */
+.fold{width:4.25in;height:12.25in;position:relative;overflow:hidden;background:#0A0A0B;page-break-after:always;break-after:page}
+.fold .card{page-break-after:auto;break-after:auto}
+.fold .panel{position:absolute;left:0;width:4.25in;height:6.125in;overflow:hidden}
+.fold .panel.top{top:0;transform:rotate(180deg)}
+.fold .panel.bottom{top:6.125in}
+.fold .inner{position:absolute;left:0;top:-.125in}
 /* back */
 .back .safe{justify-content:flex-start}
 .back h2{margin-top:.1in;font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:26pt;line-height:.95}
@@ -146,5 +153,21 @@ async function render(html, name, previews) {
 }
 const n = await render(doc(coaches.map(front).join("") + Array(BLANKS).fill(0).map(blank).join("")), "coach-credentials-fronts", 99);
 await render(doc(back), "coach-credentials-back", 1);
+// Fold-over: one page per badge, 4.25 x 12.25 in (4 x 12 trim + bleed on the
+// three outer edges). Single-sided; fold on the line between the panels.
+const fold = (cardHtml) =>
+  `<section class="fold"><div class="panel top"><div class="inner">${back}</div></div><div class="panel bottom"><div class="inner">${cardHtml}</div></div></section>`;
+{
+  const html = doc(coaches.map((c) => fold(front(c))).join("") + Array(BLANKS).fill(0).map(() => fold(blank())).join(""))
+    .replace("@page{size:4.25in 6.25in;margin:0}", "@page{size:4.25in 12.25in;margin:0}");
+  const tmp = join(here, ".tmp-fold.html");
+  writeFileSync(tmp, html);
+  await page.goto(pathToFileURL(tmp).href, { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(300);
+  await page.pdf({ path: join(here, "credentials-foldover.pdf"), width: "4.25in", height: "12.25in", printBackground: true });
+  await (await page.$("section.fold")).screenshot({ path: join(process.env.PREVIEW_DIR || here, "preview-foldover-1.png") });
+  unlinkSync(tmp);
+}
 await browser.close();
 console.log(`fronts: ${n} pages (${coaches.length} coaches + ${BLANKS} blank), back: 1 page`);
