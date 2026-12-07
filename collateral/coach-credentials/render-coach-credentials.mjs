@@ -9,7 +9,8 @@
 //   node collateral/coach-credentials/render-coach-credentials.mjs coaches.json
 // coaches.json: [{ "first","last","title","program","division","role","logo" }]
 //   (logo is ignored: founder prefers the program name large, Dec 2 2026)
-// Back carries a QR to collegeflagshowcase.com/coaches (qr-coaches.svg,
+// Back carries the weekend agenda (times from lib/coachRsvp.ts RSVP_EVENTS;
+// qr-coaches.svg is kept but no longer printed,
 // the coach hub; email sign-in) — regenerate the SVG if that URL changes.
 // Outputs (collateral/coach-credentials/):
 //   coach-credentials-fronts.pdf, coach-credentials-back.pdf,
@@ -116,8 +117,14 @@ function blank() {
 
 const back = `<section class="card back"><div class="yards"></div><div class="glow"></div><div class="safe">
   <div class="slotzone"></div>${head}
-  <div class="app"><div class="qr"><img src="${pathToFileURL(join(here, "qr-coaches.svg"))}" alt="" /></div></div>
-  <p class="note">This credential gives you <b>sideline access all weekend</b>.<br>Questions on site? Email <b>info@collegeflagshowcase.com</b>.</p>
+  <h2 style="margin-top:.14in">Weekend <em>Agenda</em></h2><p class="sub">All times Central</p>
+  <div class="sched">
+    <div class="row"><p class="d">Fri, Dec 11 &middot; 3:00&ndash;5:30 PM</p><p class="e">Showcase Combine &amp; Camp</p><p class="w">Craig Ranch Sports Complex</p></div>
+    <div class="row"><p class="d">Fri, Dec 11 &middot; 7:00&ndash;8:30 PM</p><p class="e">Coaches Welcome Event</p><p class="w">Sheraton McKinney Hotel</p></div>
+    <div class="row"><p class="d">Sat, Dec 12 &middot; 8:00 AM&ndash;4:00 PM</p><p class="e">Showcase Tournament</p><p class="w">Craig Ranch Sports Complex</p></div>
+    <div class="row"><p class="d">Sun, Dec 13 &middot; 8:00 AM&ndash;4:00 PM</p><p class="e">Showcase Tournament</p><p class="w">Craig Ranch Sports Complex</p></div>
+  </div>
+  <p class="note">This credential gives you <b>sideline access all weekend</b>. Questions on site? Email <b>info@collegeflagshowcase.com</b>.</p>
   </div></section>`;
 
 const doc = (body) => `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${css}</style></head><body>${body}</body></html>`;
