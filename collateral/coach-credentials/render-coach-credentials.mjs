@@ -74,6 +74,8 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:"Arch
 .fold .panel.top{top:0;transform:rotate(180deg)}
 .fold .panel.bottom{top:6.125in}
 .fold .inner{position:absolute;left:0;top:-.125in}
+/* printed fold line, right on the crease */
+.fold::after{content:"";position:absolute;left:0;right:0;top:6.125in;border-top:1px dotted rgba(247,245,246,.32);z-index:5}
 /* back */
 .back .safe{justify-content:flex-start}
 .back h2{margin-top:.1in;font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:26pt;line-height:.95}
