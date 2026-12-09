@@ -9,7 +9,7 @@ const DIVISIONS = ["12U", "14U", "16U", "18U"];
 
 type SortKey = "team" | "name" | "jersey" | "camp" | "class" | "height" | "gpa";
 const SORTS: [SortKey, string][] = [
-  ["team", "Team"],
+  ["team", "Team (A–Z)"],
   ["name", "Name (A–Z)"],
   ["jersey", "Tournament #"],
   ["camp", "Camp #"],
@@ -131,8 +131,11 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
   const sorted = useMemo(() => {
     const out = [...filtered];
     const by = {
+      // athletes with no tournament team (camp only) go last
       team: (a: PublicAthlete, b: PublicAthlete) =>
-        (a.team ?? "").localeCompare(b.team ?? "") || asc(num(a.jersey), num(b.jersey)),
+        (a.team ? 0 : 1) - (b.team ? 0 : 1) ||
+        (a.team ?? "").localeCompare(b.team ?? "") ||
+        asc(num(a.jersey), num(b.jersey)),
       name: (a: PublicAthlete, b: PublicAthlete) => a.name.localeCompare(b.name),
       jersey: (a: PublicAthlete, b: PublicAthlete) => asc(num(a.jersey), num(b.jersey)),
       camp: (a: PublicAthlete, b: PublicAthlete) => asc(num(a.campNumber), num(b.campNumber)),
