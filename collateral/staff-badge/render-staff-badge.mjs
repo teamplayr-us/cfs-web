@@ -89,8 +89,7 @@ const logos = (top, cfs = 0.95, sf = 1.24) => // superflag.png is 374px wide: 1.
 
 const front = `<div class="panel bottom">
   <div class="yards"></div>
-  ${logos(0.72, 1.1, 1.24)}
-  <p class="ev" style="top:2.12in"><span class="p">College Flag Showcase &ndash; Dallas</span><br><span class="r">International Superflag Invitational</span><br>Dec 11&ndash;13, 2026 &middot; McKinney, TX</p>
+  ${logos(1.02, 1.15, 1.24)}
   <div class="band"><span>Event<br>Staff</span></div>
 </div>`;
 
