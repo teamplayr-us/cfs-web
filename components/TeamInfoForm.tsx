@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { TeamAthlete } from "@/lib/teamLinks";
+import { POSITIONS, type PositionCode } from "@/lib/positions";
 
 type Status = "idle" | "saving" | "saved" | "error";
 
@@ -18,12 +19,15 @@ function Row({ token, a }: { token: string; a: TeamAthlete }) {
   const [[ft, inch], setH] = useState(splitHeight(a.height));
   const [gpa, setGpa] = useState(a.gpa ? String(a.gpa) : "");
   const [saved, setSaved] = useState({ school: a.school ?? "", height: a.height ?? "", gpa: a.gpa ? String(a.gpa) : "" });
+  const [positions, setPositions] = useState<PositionCode[]>(a.positions);
   const [status, setStatus] = useState<Status>("idle");
   const [msg, setMsg] = useState("");
 
-  async function save(patch: Partial<Record<"school" | "height" | "gpa", string>>) {
-    const changed = Object.entries(patch).some(([k, v]) => saved[k as keyof typeof saved] !== v);
-    if (!changed) return;
+  async function save(patch: Partial<Record<"school" | "height" | "gpa", string>> | { positions: PositionCode[] }) {
+    if (!("positions" in patch)) {
+      const changed = Object.entries(patch).some(([k, v]) => saved[k as keyof typeof saved] !== v);
+      if (!changed) return;
+    }
     setStatus("saving");
     try {
       const r = await fetch("/api/team-info", {
@@ -33,7 +37,7 @@ function Row({ token, a }: { token: string; a: TeamAthlete }) {
       });
       const json = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(json.error ?? "Couldn't save. Try again.");
-      setSaved((s) => ({ ...s, ...patch }));
+      if (!("positions" in patch)) setSaved((s) => ({ ...s, ...patch }));
       setStatus("saved");
       setMsg("");
     } catch (e) {
@@ -97,6 +101,29 @@ function Row({ token, a }: { token: string; a: TeamAthlete }) {
           />
         </label>
       </div>
+      <div className="team-f team-pos">
+        <span>Positions</span>
+        <div className="team-chips" role="group" aria-label={`${a.name} positions`}>
+          {POSITIONS.map((p) => {
+            const on = positions.includes(p.code);
+            return (
+              <button
+                key={p.code}
+                type="button"
+                className={on ? "on" : ""}
+                aria-pressed={on}
+                onClick={() => {
+                  const next = on ? positions.filter((c) => c !== p.code) : [...positions, p.code];
+                  setPositions(next);
+                  save({ positions: next });
+                }}
+              >
+                {p.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </article>
   );
 }
@@ -111,7 +138,7 @@ export default function TeamInfoForm({ token, athletes }: { token: string; athle
   }
   return (
     <div className="team-list">
-      <p className="reg-fineprint">GPA: unweighted, if you know it.</p>
+      <p className="reg-fineprint">GPA: unweighted, if you know it. Positions: tap all that apply.</p>
       {athletes.map((a) => <Row key={a.id} token={token} a={a} />)}
     </div>
   );

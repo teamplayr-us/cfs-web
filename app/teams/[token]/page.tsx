@@ -31,7 +31,7 @@ export default async function TeamInfoPage({ params }: { params: { token: string
             <h1 className="reg-title">{link ? link.team : "Team Athlete Info"}</h1>
             {link && athletes ? (
               <p>
-                Add each athlete&apos;s high school, height and GPA. College
+                Add each athlete&apos;s high school, height, GPA and positions. College
                 coaches at the event see it on her card in the College Coach
                 Hub. Everything saves as you go. Leave anything you don&apos;t
                 know blank.

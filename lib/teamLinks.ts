@@ -4,6 +4,8 @@
 // GPA for their own athletes in "Event Athletes"; the values show on each
 // athlete's card in the College Coach Hub (lib/eventAthletes.ts).
 
+import { parsePositions, positionLabel, POSITIONS, type PositionCode } from "@/lib/positions";
+
 const API = "https://api.airtable.com/v0";
 const LINKS_TABLE = "tblVBxJDgn6pKxsnj";
 const ATHLETES_TABLE = "tblPrD8mP1KrSCYDC";
@@ -27,6 +29,7 @@ const A = {
   height: "fldJX9wnIt8UaaAGK",
   gpa: "fld3mqnHZas6MpDhF",
   infoSource: "fldN3L9zd7hlKjvNA",
+  positions: "fld6HB4oNWWL5qipE",
   // Athletes on several teams list every team here (comma-separated)
   teamPages: "fldCEUQm18TJ9p5Zg",
 } as const;
@@ -45,6 +48,8 @@ export interface TeamAthlete {
   school?: string;
   height?: string;
   gpa?: number;
+  /** Standardized position codes (QB, WR, C, RB, R, DB, S) */
+  positions: PositionCode[];
 }
 
 type Rec = { id: string; fields: Record<string, unknown> };
@@ -88,7 +93,7 @@ export async function listTeamAthletes(link: TeamLink): Promise<TeamAthlete[]> {
     filterByFormula: `AND(OR({Team} = '${q(link.team)}', FIND('|${q(link.team)}|', '|' & SUBSTITUTE(SUBSTITUTE({Team Pages}, ', ', '|'), ',', '|') & '|')), {Event Slug} = '${q(link.slug)}', NOT({Hidden}))`,
     pageSize: "100",
   });
-  for (const f of [A.name, A.jersey, A.gradYear, A.school, A.height, A.gpa]) p.append("fields[]", f);
+  for (const f of [A.name, A.jersey, A.gradYear, A.school, A.height, A.gpa, A.positions]) p.append("fields[]", f);
   const out: Rec[] = [];
   let offset: string | undefined;
   do {
@@ -106,6 +111,7 @@ export async function listTeamAthletes(link: TeamLink): Promise<TeamAthlete[]> {
       school: str(f[A.school]),
       height: str(f[A.height]),
       gpa: typeof f[A.gpa] === "number" ? (f[A.gpa] as number) : undefined,
+      positions: parsePositions(str(f[A.positions])),
     }))
     .filter((a) => a.name)
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -118,7 +124,7 @@ export const HEIGHT_RE = /^[4-6]'(?:[0-9]|1[01])"$/;
 export async function saveAthleteInfo(
   link: TeamLink,
   athleteId: string,
-  patch: { school?: string | null; height?: string | null; gpa?: number | null },
+  patch: { school?: string | null; height?: string | null; gpa?: number | null; positions?: PositionCode[] },
 ): Promise<void> {
   if (!/^rec[A-Za-z0-9]{14}$/.test(athleteId)) throw new Error("bad athlete");
   const { key, baseId } = cfg();
@@ -136,6 +142,11 @@ export async function saveAthleteInfo(
   if ("school" in patch) fields[A.school] = patch.school || null;
   if ("height" in patch) fields[A.height] = patch.height || null;
   if ("gpa" in patch) fields[A.gpa] = patch.gpa ?? null;
+  if (patch.positions) {
+    // Keep the standard order (QB, WR, Center, ...) and readable labels.
+    const order = POSITIONS.map((p) => p.code).filter((c) => patch.positions!.includes(c));
+    fields[A.positions] = order.length ? order.map(positionLabel).join(", ") : null;
+  }
   const w = await fetch(`${API}/${baseId}/${ATHLETES_TABLE}/${athleteId}`, {
     method: "PATCH",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },

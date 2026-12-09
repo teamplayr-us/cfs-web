@@ -386,3 +386,7 @@ footer a:hover{color:var(--chalk)}
 .team-h{display:flex;gap:6px}
 .team-h select{width:auto;padding:9px 6px}
 @media (max-width:560px){.team-row-fields{grid-template-columns:1fr 1fr}.team-f.school{grid-column:1/-1}}
+.team-pos{margin-top:10px}
+.team-chips{display:flex;flex-wrap:wrap;gap:6px}
+.team-chips button{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;border:2px solid var(--navy);background:var(--white);color:var(--navy);cursor:pointer}
+.team-chips button.on{background:var(--red);border-color:var(--red);color:var(--white)}

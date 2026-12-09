@@ -44,8 +44,8 @@ interface Coach {
 
 const subject = (c: Coach) =>
   c.teams.length === 1
-    ? `Action needed: Add high school, height and GPA for ${c.teams[0].team}`
-    : `Action needed: Add high school, height and GPA for your ${c.teams.length} teams`;
+    ? `Action needed: Add your athletes' info for ${c.teams[0].team}`
+    : `Action needed: Add your athletes' info for your ${c.teams.length} teams`;
 
 const greeting = (c: Coach) => {
   const last = c.name.trim().split(/\s+/).slice(1).join(" ").replace(/[\s,]+(jr\.?|sr\.?|ii|iii|iv)$/i, "");
@@ -58,7 +58,7 @@ function emailHtml(c: Coach) {
     "Your Athletes' Info",
     `<p>${greeting(c)}</p>
      <p>More than 20 college coaches are registered for College Flag Showcase &ndash; Dallas this weekend, and they&rsquo;ll look up your athletes in our College Coach Hub.</p>
-     <p>Please add each athlete&rsquo;s <b>high school, height and GPA</b> so it shows on her card. It takes a few minutes${many ? " per team" : ""}, and everything saves as you go. Please finish by <b>Thursday, December 10</b>.</p>
+     <p>Please add each athlete&rsquo;s <b>high school, height, GPA and positions</b> so it shows on her card. It takes a few minutes${many ? " per team" : ""}, and everything saves as you go. Please finish by <b>Thursday, December 10</b>.</p>
      ${many ? `<p style="margin-bottom:0;">You&rsquo;re listed as a coach for ${c.teams.length} teams. Each has its own link:</p>` : ""}
      ${c.teams.map((t) => emailButton(t.link, `Add ${t.team} Info`)).join("")}
      <p style="font-size:13px;color:#5C5A5E;">${many ? "These links are" : "This link is"} private to your team&rsquo;s coaches. Leave anything you don&rsquo;t know blank. GPA: unweighted, if you know it.</p>
