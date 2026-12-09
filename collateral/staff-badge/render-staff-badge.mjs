@@ -50,15 +50,15 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:"Arch
 .logos{left:0;right:0;display:flex;align-items:center;justify-content:center;gap:.26in}
 .logos .cfs{width:1in;height:1in}
 .logos .sf{width:1.62in;height:auto}
-.logos .div{width:2px;height:.8in;background:#3A363C}
+.logos .div{width:2px;height:.8in;background:#D9D4D8}
 .ev{left:.375in;right:.375in;text-align:center;font-family:"JBM",monospace;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:9.2pt;line-height:1.7;color:#0A0A0B}
 .ev .p{color:#0A0A0B}
 .ev .r{color:#E50914}
 .write{left:.575in;right:.575in}
 .write .ln{border-bottom:2px solid rgba(10,10,11,.5);height:.45in;position:relative}
 .write .ln span{position:absolute;left:0;bottom:-.2in;font-family:"JBM",monospace;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:#77727A}
-.band{left:0;right:0;top:4.98in;height:1.145in;background:#E50914;display:flex;align-items:flex-start;justify-content:center;padding-top:.24in}
-.band span{font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:40pt;line-height:1;letter-spacing:.06em;color:#FFFFFF}
+.band{left:0;right:0;top:3.2in;height:2.925in;background:#E50914;display:flex;align-items:flex-start;justify-content:center;padding-top:.42in;text-align:center}
+.band span{font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:74pt;line-height:.86;letter-spacing:.04em;color:#FFFFFF}
 .big{left:0;right:0;text-align:center;font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;line-height:.9}
 /* back */
 .title{left:0;right:0;text-align:center;font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:27pt;line-height:.95}
@@ -76,8 +76,11 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:"Arch
 .fold{position:absolute;left:.25in;width:4.25in;top:6.375in;border-top:1px dotted rgba(10,10,11,.35);z-index:5}
 `;
 
-const CFS = f("public/logo.png");
-const SF = f("public/superflag.png");
+// light-background logos: series logo-light-bg.png; Superflag logo with its
+// white parts turned brand black (superflag-on-light.png, made from
+// public/superflag.png; red kept), since the badge has no dark block.
+const CFS = f("public/logo-light-bg.png");
+const SF = pathToFileURL(join(here, "superflag-on-light.png")).href;
 const QR_MAP = pathToFileURL(join(here, "qr-field-map.svg")).href;
 const QR_SCHED = pathToFileURL(join(here, "qr-schedule.svg")).href;
 
@@ -86,10 +89,9 @@ const logos = (top, cfs = 0.95, sf = 1.24) => // superflag.png is 374px wide: 1.
 
 const front = `<div class="panel bottom">
   <div class="yards"></div>
-  <div class="hdr"></div>
-  ${logos(0.82)}
-  <p class="ev" style="top:3.28in"><span class="p">College Flag Showcase &ndash; Dallas</span><br><span class="r">International Superflag Invitational</span><br>Dec 11&ndash;13, 2026 &middot; McKinney, TX</p>
-  <div class="band"><span>Event Staff</span></div>
+  ${logos(0.72, 1.1, 1.24)}
+  <p class="ev" style="top:2.12in"><span class="p">College Flag Showcase &ndash; Dallas</span><br><span class="r">International Superflag Invitational</span><br>Dec 11&ndash;13, 2026 &middot; McKinney, TX</p>
+  <div class="band"><span>Event<br>Staff</span></div>
 </div>`;
 
 const back = `<div class="panel top">
@@ -100,7 +102,6 @@ const back = `<div class="panel top">
     <div class="q"><h3>Field Map</h3><div class="box"><img src="${QR_MAP}" alt="" /></div><p>Venue field map<br>(PDF)</p></div>
     <div class="q"><h3>Schedule</h3><div class="box"><img src="${QR_SCHED}" alt="" /></div><p>Game schedule<br>on Zorts</p></div>
   </div>
-  <div class="ftr"></div>
   ${logos(5.02, 0.78, 1.2)}
 </div>`;
 
