@@ -2,7 +2,8 @@
 // info@collegeflagshowcase.com — one email per coach (To: the coach).
 // Each campaign = a template under /email-templates/ with a {{GREETING}}
 // placeholder, a subject, and its own "… Sent At" field on Coach
-// Registrations. Routes: /api/send-coach-hotel, /api/send-coach-whatsapp.
+// Registrations. Routes: /api/send-coach-hotel, /api/send-coach-whatsapp,
+// /api/send-coach-prep (adds a personal RSVP link via {{RSVP}}).
 //
 // Flow: open the route with ?key=INVITE_SEND_KEY. GET lists every Dallas
 // coach registration that hasn't been sent this campaign yet (deduped by
@@ -24,7 +25,22 @@ const F = {
   email: "fld4L5p35saiU7wPw",
   events: "fldsQJxM4a1XoPhTE", // multiline text, e.g. "Event 01 — Dallas, TX, …"
   status: "fldEKThYRZujXW7Ow", // New | Credentialed | Declined
+  rsvpToken: "fldqEf9SnAuTXTZfh", // personal /colleges/rsvp/<token> link
+  rsvpAt: "fldrNqmYpmDAPHvl6",
 } as const;
+
+const SITE = "https://www.collegeflagshowcase.com";
+
+/** Optional {{RSVP}} block: a nudge with the coach's personal RSVP link,
+ *  only for coaches who haven't sent their RSVP yet (else removed). */
+function rsvpBlock(co: { rsvpToken: string; rsvpDone: boolean }): string {
+  if (co.rsvpDone || !co.rsvpToken) return "";
+  const href = `${SITE}/colleges/rsvp/${encodeURIComponent(co.rsvpToken)}`;
+  return `<p style="margin:22px 0 10px;font-family:Courier New,monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#FF2D87;font-weight:bold;">One more thing: your RSVP</p>
+<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#0A0A0B;">We don&rsquo;t have your RSVP yet. It takes a minute and tells us which weekend events you&rsquo;ll attend.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 16px;"><tr><td bgcolor="#0A0A0B" style="background:#0A0A0B;">
+<a href="${href}" style="display:inline-block;padding:12px 24px;font-size:15px;font-weight:bold;color:#FFFFFF;text-decoration:none;">Send My RSVP</a></td></tr></table>`;
+}
 
 export interface CoachCampaign {
   /** e.g. "Coach Hotel Email" — used in page titles */
@@ -35,6 +51,8 @@ export interface CoachCampaign {
   sentAtField: string;
   /** Field name as shown in Airtable, for the manual-fix message */
   sentAtName: string;
+  /** Fill the template's {{RSVP}} placeholder for coaches without an RSVP */
+  rsvpNudge?: boolean;
 }
 
 export const CAMPAIGNS = {
@@ -54,6 +72,15 @@ export const CAMPAIGNS = {
     sentAtField: "fldVvLH8sECwjH4YN",
     sentAtName: "WhatsApp Invite Sent At",
   },
+  prep: {
+    label: "Weekend Prep Email",
+    templateUrl:
+      "https://www.collegeflagshowcase.com/email-templates/coach-prep-dallas.html",
+    subject: "Your weekend guide: College Flag Showcase – Dallas, Dec 11–13",
+    sentAtField: "fldHkCt5BL3rGp4jl",
+    sentAtName: "Prep Email Sent At",
+    rsvpNudge: true,
+  },
 } satisfies Record<string, CoachCampaign>;
 
 const FROM = { email: CONTACT_EMAIL, name: "College Flag Showcase Series" };
@@ -65,6 +92,10 @@ interface Coach {
   greeting: string;
   program: string;
   recordIds: string[];
+  /** first RSVP token found on any of the coach's rows */
+  rsvpToken: string;
+  /** true if any of the coach's rows has an RSVP */
+  rsvpDone: boolean;
 }
 
 function page(title: string, bodyHtml: string, status = 200) {
@@ -131,6 +162,8 @@ async function pendingCoaches(sentAtField: string): Promise<Coach[]> {
     const c = byEmail.get(lc);
     if (c) {
       c.recordIds.push(r.id);
+      if (!c.rsvpToken) c.rsvpToken = str(r.fields[F.rsvpToken]);
+      if (r.fields[F.rsvpAt]) c.rsvpDone = true;
       continue;
     }
     const last = str(r.fields[F.last]);
@@ -143,6 +176,8 @@ async function pendingCoaches(sentAtField: string): Promise<Coach[]> {
         : "Dear College Coach,",
       program: str(r.fields[F.program]),
       recordIds: [r.id],
+      rsvpToken: str(r.fields[F.rsvpToken]),
+      rsvpDone: Boolean(r.fields[F.rsvpAt]),
     });
   }
   return Array.from(byEmail.values()).sort((a, b) =>
@@ -171,7 +206,7 @@ async function GET(req: Request) {
        <ul style="color:#F7F5F6;line-height:1.7;padding-left:18px;">${coaches
          .map(
            (co) =>
-             `<li>${escapeHtml(co.name || co.email)} <span style="color:#8A848C;">— ${escapeHtml(co.program)} · ${escapeHtml(co.email)} · greeting “${escapeHtml(co.greeting)}”</span></li>`,
+             `<li>${escapeHtml(co.name || co.email)} <span style="color:#8A848C;">— ${escapeHtml(co.program)} · ${escapeHtml(co.email)} · greeting “${escapeHtml(co.greeting)}”${c.rsvpNudge ? (co.rsvpDone ? " · RSVP done" : co.rsvpToken ? ` · <b style="color:#FF8DC1;">adds RSVP link</b>` : ` · <b style="color:#FF8DC1;">no RSVP yet, no link on file</b>`) : ""}</span></li>`,
          )
          .join("")}</ul>
        <p style="color:#C9C4C9;"><a href="${TEMPLATE_URL}" style="color:#FF2D8E;">Preview the email</a> ({{GREETING}} becomes each coach's greeting) · a copy goes to ${escapeHtml(CONTACT_EMAIL)}.</p>
@@ -218,7 +253,9 @@ async function POST(req: Request) {
           // One delivery-trail copy to the inbox, not one per coach.
           ...(i === 0 ? { bcc: [{ email: CONTACT_EMAIL }] } : {}),
           subject: SUBJECT,
-          html: html.split("{{GREETING}}").join(escapeHtml(co.greeting)),
+          html: html
+            .split("{{GREETING}}").join(escapeHtml(co.greeting))
+            .split("{{RSVP}}").join(c.rsvpNudge ? rsvpBlock(co) : ""),
         }),
       });
       if (!res.ok) {
