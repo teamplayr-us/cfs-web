@@ -4,10 +4,10 @@
 //
 // Open /api/send-team-links?key=<INVITE_SEND_KEY>: GET lists every team in
 // "Team Links" with coach emails and no "Email Sent At", shows the email,
-// and never sends. The SEND button POSTs back: one MailerSend email per team
-// (To: that team's coaches) from info@, stamping "Email Sent At" right after
-// each send. Re-open later to catch teams added since; clear the stamp to
-// re-send one team.
+// and never sends. The SEND button POSTs back: one MailerSend email per
+// coach (listing each of their teams) from info@, stamping each team's
+// "Email Sent At" once all its coaches' emails were accepted. Re-open later
+// to catch teams added since; clear a team's stamp to re-send it.
 
 import { NextResponse } from "next/server";
 import { emailButton, emailLayout, escapeHtml } from "@/lib/email";
@@ -31,20 +31,37 @@ interface Team {
   id: string;
   team: string;
   link: string;
-  names: string;
+  names: string[];
   emails: string[];
 }
 
-const subject = (t: Team) => `Action needed: Add high school, height and GPA for ${t.team}`;
+/** One email per coach, listing every pending team they're on. */
+interface Coach {
+  email: string;
+  name: string;
+  teams: Team[];
+}
 
-function emailHtml(t: Team) {
+const subject = (c: Coach) =>
+  c.teams.length === 1
+    ? `Action needed: Add high school, height and GPA for ${c.teams[0].team}`
+    : `Action needed: Add high school, height and GPA for your ${c.teams.length} teams`;
+
+const greeting = (c: Coach) => {
+  const last = c.name.trim().split(/\s+/).slice(1).join(" ").replace(/[\s,]+(jr\.?|sr\.?|ii|iii|iv)$/i, "");
+  return last ? `Hi Coach ${escapeHtml(last)},` : "Hi Coach,";
+};
+
+function emailHtml(c: Coach) {
+  const many = c.teams.length > 1;
   return emailLayout(
     "Your Athletes' Info",
-    `<p>Hi Coach,</p>
+    `<p>${greeting(c)}</p>
      <p>More than 20 college coaches are registered for College Flag Showcase &ndash; Dallas this weekend, and they&rsquo;ll look up your athletes in our College Coach Hub.</p>
-     <p>Please add each athlete&rsquo;s <b>high school, height and GPA</b> so it shows on her card. It takes a few minutes, and everything saves as you go. Please finish by <b>Thursday, December 10</b>.</p>
-     ${emailButton(t.link, `Add ${t.team} Info`)}
-     <p style="font-size:13px;color:#5C5A5E;">This link is private to your team&rsquo;s coaches. Leave anything you don&rsquo;t know blank. GPA: unweighted, if you know it.</p>
+     <p>Please add each athlete&rsquo;s <b>high school, height and GPA</b> so it shows on her card. It takes a few minutes${many ? " per team" : ""}, and everything saves as you go. Please finish by <b>Thursday, December 10</b>.</p>
+     ${many ? `<p style="margin-bottom:0;">You&rsquo;re listed as a coach for ${c.teams.length} teams. Each has its own link:</p>` : ""}
+     ${c.teams.map((t) => emailButton(t.link, `Add ${t.team} Info`)).join("")}
+     <p style="font-size:13px;color:#5C5A5E;">${many ? "These links are" : "This link is"} private to your team&rsquo;s coaches. Leave anything you don&rsquo;t know blank. GPA: unweighted, if you know it.</p>
      <p>Thank you,<br>Allen Hamilton<br>College Flag Showcase Series</p>`,
   );
 }
@@ -96,10 +113,24 @@ async function pendingTeams(): Promise<{ ready: Team[]; noEmail: string[] }> {
       noEmail.push(team);
       continue;
     }
-    ready.push({ id: r.id, team, link: `${SITE}/teams/${token}`, names: str(r.fields[L.names]), emails });
+    const names = str(r.fields[L.names]).split(/\s*,\s*/);
+    ready.push({ id: r.id, team, link: `${SITE}/teams/${token}`, names, emails });
   }
   ready.sort((a, b) => a.team.localeCompare(b.team));
   return { ready, noEmail: noEmail.sort() };
+}
+
+/** Group pending teams by coach email (names and emails are parallel lists). */
+function byCoach(teams: Team[]): Coach[] {
+  const map = new Map<string, Coach>();
+  for (const t of teams)
+    t.emails.forEach((email, i) => {
+      const lc = email.toLowerCase();
+      const c = map.get(lc) ?? { email, name: t.names[i] ?? "", teams: [] };
+      c.teams.push(t);
+      map.set(lc, c);
+    });
+  return Array.from(map.values()).sort((a, b) => a.teams[0].team.localeCompare(b.teams[0].team) || a.name.localeCompare(b.name));
 }
 
 /** Confirmation page — never sends anything. */
@@ -112,19 +143,27 @@ export async function GET(req: Request) {
       ? `<p style="color:#FF2D8E;">No coach email yet (add one in Airtable "Team Links" to include): ${noEmail.map(escapeHtml).join(", ")}</p>`
       : "";
     if (!ready.length) return page("All Caught Up", `<p style="color:#C9C4C9;">Every team with a coach email has been sent.</p>${missing}`);
+    const coaches = byCoach(ready);
     const url = new URL(req.url);
-    const sample = ready[0];
+    const single = coaches.find((c) => c.teams.length === 1);
+    const multi = coaches.find((c) => c.teams.length > 1);
+    const preview = (c: Coach | undefined, label: string) =>
+      c
+        ? `<p style="color:#C9C4C9;margin-top:22px;">${label} — subject: <b style="color:#F7F5F6;">${escapeHtml(subject(c))}</b></p>
+           <div style="background:#F7F5F6;border-radius:4px;overflow:hidden;margin:8px 0 16px;">${emailHtml(c)}</div>`
+        : "";
     return page(
       "Confirm Team Info Email",
-      `<p style="color:#C9C4C9;line-height:1.6;">Ready to send from <b style="color:#F7F5F6;">${escapeHtml(FROM.email)}</b> to <b style="color:#F7F5F6;">${ready.length} team${ready.length === 1 ? "" : "s"}</b>: one email per team, to that team's coaches, each with its own private link.</p>
-       <ul style="color:#F7F5F6;line-height:1.7;padding-left:18px;">${ready
-         .map((t) => `<li>${escapeHtml(t.team)} <span style="color:#8A848C;">— ${escapeHtml(t.names || "")} · ${t.emails.map(escapeHtml).join(", ")}</span></li>`)
+      `<p style="color:#C9C4C9;line-height:1.6;">Ready to send from <b style="color:#F7F5F6;">${escapeHtml(FROM.email)}</b> to <b style="color:#F7F5F6;">${coaches.length} club coach${coaches.length === 1 ? "" : "es"}</b> covering ${ready.length} team${ready.length === 1 ? "" : "s"}: one email per coach, with a private link for each of their teams.</p>
+       <ul style="color:#F7F5F6;line-height:1.7;padding-left:18px;">${coaches
+         .map((c) => `<li>${escapeHtml(c.name || c.email)} <span style="color:#8A848C;">— ${c.teams.map((t) => escapeHtml(t.team)).join(", ")} · ${escapeHtml(c.email)}</span></li>`)
          .join("")}</ul>
        ${missing}
-       <p style="color:#C9C4C9;">Subject: <b style="color:#F7F5F6;">${escapeHtml(subject(sample))}</b> (team name varies). A copy of the first goes to ${escapeHtml(CONTACT_EMAIL)}.</p>
-       <div style="background:#F7F5F6;border-radius:4px;overflow:hidden;margin:16px 0;">${emailHtml(sample)}</div>
+       ${preview(single, "One-team coach")}
+       ${preview(multi, "Coach with several teams")}
+       <p style="color:#C9C4C9;">A copy of the first email goes to ${escapeHtml(CONTACT_EMAIL)}.</p>
        <form method="post" action="${escapeHtml(url.pathname + url.search)}">
-         <button type="submit" style="background:#FF2D8E;color:#fff;border:0;padding:14px 34px;font-size:16px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">Send to ${ready.length} Team${ready.length === 1 ? "" : "s"}</button>
+         <button type="submit" style="background:#FF2D8E;color:#fff;border:0;padding:14px 34px;font-size:16px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">Send to ${coaches.length} Coach${coaches.length === 1 ? "" : "es"}</button>
        </form>`,
     );
   } catch (err) {
@@ -132,7 +171,8 @@ export async function GET(req: Request) {
   }
 }
 
-/** Executes the send — one MailerSend email per team. */
+/** Executes the send — one MailerSend email per coach. A team is stamped
+ * "Email Sent At" once every one of its coaches' emails was accepted. */
 export async function POST(req: Request) {
   const denied = authorized(req);
   if (denied) return denied;
@@ -143,39 +183,48 @@ export async function POST(req: Request) {
   try {
     const { ready } = await pendingTeams();
     if (!ready.length) return page("All Caught Up", `<p style="color:#C9C4C9;">Nothing left to send.</p>`);
-    const sent: Team[] = [];
-    const failed: { t: Team; why: string }[] = [];
-    for (let i = 0; i < ready.length; i++) {
-      const t = ready[i];
+    const coaches = byCoach(ready);
+    const sent: Coach[] = [];
+    const failed: { c: Coach; why: string }[] = [];
+    const teamFailed = new Set<string>();
+    for (let i = 0; i < coaches.length; i++) {
+      const c = coaches[i];
       const res = await fetch("https://api.mailersend.com/v1/email", {
         method: "POST",
         headers: { Authorization: `Bearer ${mailKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           from: FROM,
-          to: t.emails.map((email) => ({ email })),
+          to: [{ email: c.email, ...(c.name ? { name: c.name } : {}) }],
           reply_to: FROM,
           ...(i === 0 ? { bcc: [{ email: CONTACT_EMAIL }] } : {}),
-          subject: subject(t),
-          html: emailHtml(t),
+          subject: subject(c),
+          html: emailHtml(c),
         }),
       });
-      if (!res.ok) {
-        failed.push({ t, why: `${res.status} ${(await res.text()).slice(0, 160)}` });
-        continue;
+      if (res.ok) sent.push(c);
+      else {
+        failed.push({ c, why: `${res.status} ${(await res.text()).slice(0, 160)}` });
+        c.teams.forEach((t) => teamFailed.add(t.id));
       }
-      const stamp = await fetch(`${API}/${baseId}/${LINKS_TABLE}/${t.id}`, {
+    }
+    const done = ready.filter((t) => !teamFailed.has(t.id));
+    const stampIssues: string[] = [];
+    for (let i = 0; i < done.length; i += 10) {
+      const stamp = await fetch(`${API}/${baseId}/${LINKS_TABLE}`, {
         method: "PATCH",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ fields: { [L.sentAt]: new Date().toISOString() } }),
+        body: JSON.stringify({
+          records: done.slice(i, i + 10).map((t) => ({ id: t.id, fields: { [L.sentAt]: new Date().toISOString() } })),
+        }),
       });
-      if (!stamp.ok) failed.push({ t, why: `SENT, but stamping Airtable failed (${stamp.status}); fill in "Email Sent At" by hand.` });
-      else sent.push(t);
+      if (!stamp.ok) stampIssues.push(...done.slice(i, i + 10).map((t) => t.team));
     }
     return page(
-      failed.length ? "Sent — With Issues" : "Team Info Email Sent",
-      `<p style="color:#C9C4C9;">Sent to <b style="color:#F7F5F6;">${sent.length}</b> of ${ready.length} teams from ${escapeHtml(FROM.email)}.</p>
-       <ul style="color:#F7F5F6;line-height:1.7;padding-left:18px;">${sent.map((t) => `<li>${escapeHtml(t.team)}</li>`).join("")}</ul>
-       ${failed.length ? `<p style="color:#FF2D8E;font-weight:bold;">Not sent:</p><ul style="color:#F7F5F6;line-height:1.7;padding-left:18px;">${failed.map((f) => `<li>${escapeHtml(f.t.team)} <span style="color:#8A848C;">— ${escapeHtml(f.why)}</span></li>`).join("")}</ul><p style="color:#C9C4C9;">Open the link again to retry only the remaining teams.</p>` : ""}`,
+      failed.length || stampIssues.length ? "Sent — With Issues" : "Team Info Email Sent",
+      `<p style="color:#C9C4C9;">Sent to <b style="color:#F7F5F6;">${sent.length}</b> of ${coaches.length} coaches from ${escapeHtml(FROM.email)}.</p>
+       <ul style="color:#F7F5F6;line-height:1.7;padding-left:18px;">${sent.map((c) => `<li>${escapeHtml(c.name || c.email)} <span style="color:#8A848C;">— ${c.teams.map((t) => escapeHtml(t.team)).join(", ")}</span></li>`).join("")}</ul>
+       ${failed.length ? `<p style="color:#FF2D8E;font-weight:bold;">Not sent:</p><ul style="color:#F7F5F6;line-height:1.7;padding-left:18px;">${failed.map((f) => `<li>${escapeHtml(f.c.name || f.c.email)} <span style="color:#8A848C;">— ${escapeHtml(f.why)}</span></li>`).join("")}</ul><p style="color:#C9C4C9;">Their teams stay unstamped; open the link again to retry them.</p>` : ""}
+       ${stampIssues.length ? `<p style="color:#FF2D8E;">Sent, but couldn't stamp "Email Sent At" for: ${stampIssues.map(escapeHtml).join(", ")}. Fill it in by hand so they aren't sent twice.</p>` : ""}`,
     );
   } catch (err) {
     return page("Send Failed", `<p style="color:#C9C4C9;">${escapeHtml((err as Error).message)}</p>`, 400);
