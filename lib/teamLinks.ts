@@ -27,6 +27,8 @@ const A = {
   height: "fldJX9wnIt8UaaAGK",
   gpa: "fld3mqnHZas6MpDhF",
   infoSource: "fldN3L9zd7hlKjvNA",
+  // Athletes on several teams list every team here (comma-separated)
+  teamPages: "fldCEUQm18TJ9p5Zg",
 } as const;
 
 export interface TeamLink {
@@ -82,7 +84,8 @@ export async function findTeamLink(token: string | undefined): Promise<TeamLink 
 /** The team's athletes with their current info, sorted by name. */
 export async function listTeamAthletes(link: TeamLink): Promise<TeamAthlete[]> {
   const p = new URLSearchParams({
-    filterByFormula: `AND({Team} = '${q(link.team)}', {Event Slug} = '${q(link.slug)}', NOT({Hidden}))`,
+    // Her own Team, or any team listed in Team Pages (multi-team athletes).
+    filterByFormula: `AND(OR({Team} = '${q(link.team)}', FIND('|${q(link.team)}|', '|' & SUBSTITUTE(SUBSTITUTE({Team Pages}, ', ', '|'), ',', '|') & '|')), {Event Slug} = '${q(link.slug)}', NOT({Hidden}))`,
     pageSize: "100",
   });
   for (const f of [A.name, A.jersey, A.gradYear, A.school, A.height, A.gpa]) p.append("fields[]", f);
@@ -125,7 +128,9 @@ export async function saveAthleteInfo(
   });
   if (!res.ok) throw new Error("not found");
   const f = ((await res.json()) as Rec).fields ?? {};
-  if (f[A.team] !== link.team || f[A.slug] !== link.slug || f[A.hidden] === true) throw new Error("not on team");
+  const pages = (str(f[A.teamPages]) ?? "").split(",").map((t) => t.trim());
+  const onTeam = f[A.team] === link.team || pages.includes(link.team);
+  if (!onTeam || f[A.slug] !== link.slug || f[A.hidden] === true) throw new Error("not on team");
 
   const fields: Record<string, unknown> = { [A.infoSource]: "Club coach (team link)" };
   if ("school" in patch) fields[A.school] = patch.school || null;
