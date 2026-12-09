@@ -38,12 +38,12 @@ const css = `
 @font-face{font-family:"JBM";src:url(${pathToFileURL(join(root, "collateral/fonts/jetbrains-mono.woff2"))}) format("woff2");font-weight:100 900}
 @page{size:4.25in 6.25in;margin:0}
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{background:#0A0A0B}
-body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:"Archivo",sans-serif;color:#F7F5F6}
-.card{width:4.25in;height:6.25in;position:relative;overflow:hidden;background:#0A0A0B;page-break-after:always;break-after:page}
+html,body{background:#FFFFFF}
+body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:"Archivo",sans-serif;color:#0A0A0B}
+.card{width:4.25in;height:6.25in;position:relative;overflow:hidden;background:#FFFFFF;page-break-after:always;break-after:page}
 .card:last-child{page-break-after:auto;break-after:auto}
-.yards{position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0,transparent .52in,rgba(247,245,246,.05) .52in,rgba(247,245,246,.05) .535in)}
-.glow{position:absolute;left:50%;top:2.6in;width:5in;height:3.2in;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(255,45,142,.16) 0%,rgba(255,45,142,.05) 45%,transparent 72%)}
+.yards{position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0,transparent .52in,rgba(10,10,11,.05) .52in,rgba(10,10,11,.05) .535in)}
+.glow{position:absolute;left:50%;top:2.6in;width:5in;height:3.2in;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(255,45,142,.08) 0%,rgba(255,45,142,.025) 45%,transparent 72%)}
 /* trim box = 0.125in inset; content stays 0.25in inside trim (0.375in from page edge) */
 .safe{position:absolute;left:.375in;right:.375in;top:.375in;bottom:.375in;display:flex;flex-direction:column;align-items:center;text-align:center}
 /* lanyard slot keep-out: standard 1/2 x 1/8in slot sits ~1/4in below trim,
@@ -53,41 +53,41 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:"Arch
 .safe.f{bottom:1.14in}
 .head{display:flex;flex-direction:column;align-items:center;gap:.08in;flex-shrink:0}
 .head img{width:1in;height:1in}
-.head .ev{text-align:center;padding-left:.12em;font-family:"JBM",monospace;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:8.5pt;line-height:1.35;color:#F7F5F6}
+.head .ev{text-align:center;padding-left:.12em;font-family:"JBM",monospace;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:8.5pt;line-height:1.35;color:#0A0A0B}
 .head .ev span{color:#FF2D8E}
 .mid{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:.18in}
 .prog{font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:38pt;line-height:.92;letter-spacing:.01em;color:#FF2D8E;max-width:3.4in;text-wrap:balance}
-.rule{width:.9in;height:3px;background:rgba(247,245,246,.35);margin:.2in 0 .18in}
+.rule{width:.9in;height:3px;background:rgba(10,10,11,.25);margin:.2in 0 .18in}
 .first{font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:46pt;line-height:.9;letter-spacing:.005em;white-space:nowrap}
-.last{font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:31pt;line-height:.95;color:#F7F5F6;white-space:nowrap}
-.title{margin-top:.12in;font-family:"Archivo",sans-serif;font-weight:700;font-size:11pt;color:#B9B3BB}
+.last{font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:31pt;line-height:.95;color:#0A0A0B;white-space:nowrap}
+.title{margin-top:.12in;font-family:"Archivo",sans-serif;font-weight:700;font-size:11pt;color:#5C5A5E}
 .band{position:absolute;left:0;right:0;bottom:0;height:1.02in;background:#FF2D8E;display:flex;align-items:center;justify-content:center;gap:.16in}
 .band .role{font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:27pt;letter-spacing:.06em;color:#0A0A0B;padding-bottom:.125in}
 .band .div{font-family:"JBM",monospace;font-weight:700;font-size:9pt;letter-spacing:.12em;text-transform:uppercase;color:#FF2D8E;background:#0A0A0B;padding:.05in .09in;margin-bottom:.125in}
 .write{margin-top:.25in;width:3.1in;display:flex;flex-direction:column;gap:.22in}
-.write .ln{border-bottom:2px solid rgba(247,245,246,.55);height:.42in;position:relative}
-.write .ln span{position:absolute;left:0;bottom:-.2in;font-family:"JBM",monospace;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:#8A848C}
+.write .ln{border-bottom:2px solid rgba(10,10,11,.5);height:.42in;position:relative}
+.write .ln span{position:absolute;left:0;bottom:-.2in;font-family:"JBM",monospace;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:#77727A}
 /* fold-over: agenda panel (upside down) above the name panel, fold at the top */
-.fold{width:4.25in;height:12.25in;position:relative;overflow:hidden;background:#0A0A0B;page-break-after:always;break-after:page}
+.fold{width:4.25in;height:12.25in;position:relative;overflow:hidden;background:#FFFFFF;page-break-after:always;break-after:page}
 .fold .card{page-break-after:auto;break-after:auto}
 .fold .panel{position:absolute;left:0;width:4.25in;height:6.125in;overflow:hidden}
 .fold .panel.top{top:0;transform:rotate(180deg)}
 .fold .panel.bottom{top:6.125in}
 .fold .inner{position:absolute;left:0;top:-.125in}
 /* printed fold line, right on the crease */
-.fold::after{content:"";position:absolute;left:0;right:0;top:6.125in;border-top:1px dotted rgba(247,245,246,.32);z-index:5}
+.fold::after{content:"";position:absolute;left:0;right:0;top:6.125in;border-top:1px dotted rgba(10,10,11,.35);z-index:5}
 /* back */
 .back .safe{justify-content:flex-start}
 .back h2{margin-top:.1in;font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:26pt;line-height:.95}
 .back h2 em{font-style:normal;color:#FF2D8E}
-.back .sub{margin-top:.08in;font-family:"JBM",monospace;font-weight:700;font-size:8pt;letter-spacing:.14em;text-transform:uppercase;color:#8A848C}
-.sched{margin-top:.16in;width:100%;text-align:left;border-top:2px solid rgba(247,245,246,.18)}
-.sched .row{padding:.08in 0;border-bottom:2px solid rgba(247,245,246,.18)}
+.back .sub{margin-top:.08in;font-family:"JBM",monospace;font-weight:700;font-size:8pt;letter-spacing:.14em;text-transform:uppercase;color:#77727A}
+.sched{margin-top:.16in;width:100%;text-align:left;border-top:2px solid rgba(10,10,11,.14)}
+.sched .row{padding:.08in 0;border-bottom:2px solid rgba(10,10,11,.14)}
 .sched .d{font-family:"JBM",monospace;font-weight:700;font-size:8pt;letter-spacing:.12em;text-transform:uppercase;color:#FF2D8E}
-.sched .e{margin-top:.03in;font-family:"Archivo",sans-serif;font-weight:700;font-size:11pt;color:#F7F5F6}
-.sched .w{font-family:"Archivo",sans-serif;font-size:9pt;color:#B9B3BB}
-.back .note{margin-top:.09in;font-family:"Archivo",sans-serif;font-size:9pt;line-height:1.45;color:#B9B3BB}
-.back .note b{color:#F7F5F6}
+.sched .e{margin-top:.03in;font-family:"Archivo",sans-serif;font-weight:700;font-size:11pt;color:#0A0A0B}
+.sched .w{font-family:"Archivo",sans-serif;font-size:9pt;color:#5C5A5E}
+.back .note{margin-top:.09in;font-family:"Archivo",sans-serif;font-size:9pt;line-height:1.45;color:#5C5A5E}
+.back .note b{color:#0A0A0B}
 .back .sched .row{padding:.065in 0}
 .app{margin:auto 0;width:100%;display:flex;justify-content:center}
 .app .qr{flex-shrink:0;width:2.1in;height:2.1in;background:#F7F5F6;padding:.14in;border-radius:.1in}
@@ -98,7 +98,7 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:"Arch
 .back .foot{margin-top:auto;padding-top:.12in;font-family:"JBM",monospace;font-weight:700;font-size:8pt;letter-spacing:.16em;text-transform:uppercase;color:#F7F5F6}
 `;
 
-const head = `<div class="head"><img src="${pathToFileURL(join(root, "public/logo.png"))}" alt="" /><p class="ev">College Flag Showcase<br><span>Dallas</span> &middot; Dec 11&ndash;13, 2026</p></div>`;
+const head = `<div class="head"><img src="${pathToFileURL(join(root, "public/logo-light-bg.png"))}" alt="" /><p class="ev">College Flag Showcase<br><span>Dallas</span> &middot; Dec 11&ndash;13, 2026</p></div>`;
 
 function front(c) {
   // Optional per-card fields: program "" hides the program line + rule;
