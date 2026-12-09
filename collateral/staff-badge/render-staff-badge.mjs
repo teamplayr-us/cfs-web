@@ -1,6 +1,8 @@
 // Event Staff badge — co-branded College Flag Showcase Series + International
 // Superflag Invitational (Dallas weekend, Dec 11–13, 2026). ONE design for
-// every staff member (no names); the shop prints as many as needed.
+// every staff member (no names, no write-in line); the shop prints as many
+// as needed. Base colors black + Superflag red (#E50914), not series pink
+// (founder, Dec 9 2026); the series logo itself stays as-is.
 //
 // Fold-over format, same as the coach credentials: 4 x 12 in trim, folds to
 // 4 x 6. Front panel (bottom) + back panel (top, upside down so it reads
@@ -49,18 +51,18 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:"Arch
 .logos .cfs{width:1in;height:1in}
 .logos .sf{width:1.62in;height:auto}
 .logos .div{width:2px;height:.8in;background:#3A363C}
-.ev{left:.375in;right:.375in;text-align:center;font-family:"JBM",monospace;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:8.5pt;line-height:1.6;color:#0A0A0B}
-.ev .p{color:#FF2D8E}
-.ev .r{color:#D71920}
+.ev{left:.375in;right:.375in;text-align:center;font-family:"JBM",monospace;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:9.2pt;line-height:1.7;color:#0A0A0B}
+.ev .p{color:#0A0A0B}
+.ev .r{color:#E50914}
 .write{left:.575in;right:.575in}
 .write .ln{border-bottom:2px solid rgba(10,10,11,.5);height:.45in;position:relative}
 .write .ln span{position:absolute;left:0;bottom:-.2in;font-family:"JBM",monospace;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:#77727A}
-.band{left:0;right:0;top:4.98in;height:1.145in;background:#FF2D8E;display:flex;align-items:flex-start;justify-content:center;padding-top:.24in}
-.band span{font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:40pt;line-height:1;letter-spacing:.06em;color:#0A0A0B}
+.band{left:0;right:0;top:4.98in;height:1.145in;background:#E50914;display:flex;align-items:flex-start;justify-content:center;padding-top:.24in}
+.band span{font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:40pt;line-height:1;letter-spacing:.06em;color:#FFFFFF}
 .big{left:0;right:0;text-align:center;font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;line-height:.9}
 /* back */
 .title{left:0;right:0;text-align:center;font-family:"BSD",sans-serif;font-weight:800;text-transform:uppercase;font-size:27pt;line-height:.95}
-.title em{font-style:normal;color:#FF2D8E}
+.title em{font-style:normal;color:#E50914}
 .sub{left:0;right:0;text-align:center;font-family:"JBM",monospace;font-weight:700;font-size:7.5pt;letter-spacing:.14em;text-transform:uppercase;color:#77727A}
 .qrs{left:.375in;right:.375in;display:flex;justify-content:space-between}
 .q{width:1.66in;display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -86,8 +88,7 @@ const front = `<div class="panel bottom">
   <div class="yards"></div>
   <div class="hdr"></div>
   ${logos(0.82)}
-  <p class="ev" style="top:2.52in"><span class="p">College Flag Showcase &ndash; Dallas</span><br><span class="r">International Superflag Invitational</span><br>Dec 11&ndash;13, 2026 &middot; McKinney, TX</p>
-  <div class="write" style="top:3.72in"><div class="ln"><span>Name</span></div></div>
+  <p class="ev" style="top:3.28in"><span class="p">College Flag Showcase &ndash; Dallas</span><br><span class="r">International Superflag Invitational</span><br>Dec 11&ndash;13, 2026 &middot; McKinney, TX</p>
   <div class="band"><span>Event Staff</span></div>
 </div>`;
 
