@@ -85,7 +85,7 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
       if (filmOnly && !a.film) return false;
       if (position && !a.positionCodes?.includes(position)) return false;
       if (!words.length) return true;
-      const hay = [a.name, a.team, a.club, a.positions, a.hometown, a.gradYear]
+      const hay = [a.name, a.team, a.club, a.positions, a.hometown, a.gradYear, a.school]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
@@ -127,6 +127,11 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
               <span className="hub-ath-sub">
                 {[a.team ?? a.club, a.gradYear ? `Class of ${a.gradYear}` : null].filter(Boolean).join(" · ")}
               </span>
+              {(a.school || a.height || a.gpa) && (
+                <span className="hub-ath-info">
+                  {[a.school, a.height, a.gpa ? `${a.gpa.toFixed(2).replace(/0$/, "")} GPA` : null].filter(Boolean).join(" · ")}
+                </span>
+              )}
             </span>
           </button>
           <button

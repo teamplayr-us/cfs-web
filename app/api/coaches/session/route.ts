@@ -16,9 +16,9 @@ export async function GET(req: Request) {
   const coach = email ? await findCoachByEmail(email).catch(() => null) : null;
   const session = coach ? hubSessionToken(coach.email) : null;
   if (!session) {
-    return NextResponse.redirect(new URL("/coaches?expired=1", url.origin));
+    return NextResponse.redirect(new URL("/colleges/hub?expired=1", url.origin));
   }
-  const res = NextResponse.redirect(new URL("/coaches", url.origin));
+  const res = NextResponse.redirect(new URL("/colleges/hub", url.origin));
   res.cookies.set(HUB_COOKIE, session, {
     httpOnly: true,
     secure: true,

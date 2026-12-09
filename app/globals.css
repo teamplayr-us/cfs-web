@@ -357,6 +357,7 @@ footer a:hover{color:var(--chalk)}
 .hub-ath-id{display:flex;flex-direction:column;gap:2px;min-width:0}
 .hub-ath-name{font-family:var(--display);font-weight:800;font-size:21px;line-height:1.05;text-transform:uppercase}
 .hub-ath-sub{font-size:13.5px;color:var(--steel)}
+.hub-ath-info{display:block;margin-top:3px;font-size:13px;font-weight:600;color:var(--navy)}
 .hub-star{flex-shrink:0;width:56px;font-size:26px;background:none;border:0;border-left:2px solid var(--line);color:var(--steel);cursor:pointer}
 .hub-star.on{color:var(--red)}
 .hub-ath-body{padding:4px 14px 16px;display:grid;gap:14px;border-top:2px solid var(--line)}
@@ -370,3 +371,18 @@ footer a:hover{color:var(--chalk)}
 .connect-actions .btn{font-size:16px;padding:12px 20px;cursor:pointer}
 .connect-view{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 .hub-film{display:inline-block;margin-left:8px;vertical-align:middle;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--red);color:var(--white);padding:2px 6px}
+/* Club coach team page (/teams/[token]) */
+.team-list{display:flex;flex-direction:column;gap:12px;max-width:760px}
+.team-row{background:var(--white);border:2px solid var(--navy);padding:14px 16px}
+.team-row-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+.team-row-name{font-family:var(--display);font-weight:800;font-size:22px;text-transform:uppercase;line-height:1.05}
+.team-row-num{color:var(--red);margin-right:8px}
+.team-row-status{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--steel);text-align:right}
+.team-row-status.saved{color:#1E8E3E}
+.team-row-status.error{color:var(--red)}
+.team-row-fields{display:grid;grid-template-columns:1fr auto 84px;gap:10px;align-items:end}
+.team-f{display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--steel)}
+.team-f input,.team-f select{font-family:var(--body);font-size:16px;font-weight:500;color:var(--navy);background:var(--chalk);border:2px solid var(--navy);padding:9px 10px;letter-spacing:0;text-transform:none;width:100%;min-width:0}
+.team-h{display:flex;gap:6px}
+.team-h select{width:auto;padding:9px 6px}
+@media (max-width:560px){.team-row-fields{grid-template-columns:1fr 1fr}.team-f.school{grid-column:1/-1}}

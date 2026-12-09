@@ -39,20 +39,20 @@ export async function POST(req: Request) {
     const link = `${origin}/api/coaches/session?t=${encodeURIComponent(token)}`;
     await sendEmail({
       to: coach.email,
-      subject: "Your College Flag Showcase coach hub sign-in link",
+      subject: "Your College Coach Hub sign-in link",
       html: emailLayout(
-        "Coach Hub",
-        `<p>Coach ${escapeHtml(coach.last || coach.first)}, use the button below to open the coach hub for College Flag Showcase &ndash; Dallas. The link works for 24 hours; after you sign in, this device stays signed in for 30 days.</p>
-         <p style="margin:22px 0;"><a href="${link}" style="display:inline-block;background:#FF2D8E;color:#FFFFFF;padding:14px 28px;font-weight:bold;text-decoration:none;text-transform:uppercase;letter-spacing:1px;">Open the Coach Hub</a></p>
+        "College Coach Hub",
+        `<p>Coach ${escapeHtml(coach.last || coach.first)}, use the button below to open the College Coach Hub for College Flag Showcase &ndash; Dallas. The link works for 24 hours; after you sign in, this device stays signed in for 30 days.</p>
+         <p style="margin:22px 0;"><a href="${link}" style="display:inline-block;background:#FF2D8E;color:#FFFFFF;padding:14px 28px;font-weight:bold;text-decoration:none;text-transform:uppercase;letter-spacing:1px;">Open the College Coach Hub</a></p>
          <p style="font-size:13px;color:#5C5A5E;">Didn&rsquo;t ask for this? You can ignore this email.</p>`,
       ),
     });
     await sendEmail({
       to: NOTIFY_EMAIL,
-      subject: `Coach hub sign-in — ${coach.email}`,
+      subject: `College Coach Hub sign-in — ${coach.email}`,
       html: emailLayout(
-        "Coach Hub Sign-In",
-        `<p><b>${escapeHtml(`${coach.first} ${coach.last}`.trim())}</b> (${escapeHtml(coach.program)}, ${escapeHtml(coach.email)}) requested a coach hub sign-in link.</p>`,
+        "College Coach Hub Sign-In",
+        `<p><b>${escapeHtml(`${coach.first} ${coach.last}`.trim())}</b> (${escapeHtml(coach.program)}, ${escapeHtml(coach.email)}) requested a College Coach Hub sign-in link.</p>`,
       ),
     });
   }

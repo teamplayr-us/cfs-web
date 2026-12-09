@@ -34,6 +34,11 @@ const A = {
   fffFilm: "fldaDeJz5BmgW6GWg",
   fffAt: "fld8QsTBQyfhBvF9v",
   connectToken: "fldRuw1EfdU0hAY76", // secret half of her family's Connect link
+  // Entered by her club coach on the team link (lib/teamLinks.ts)
+  school: "fld5rgK4Xbes2y3eK",
+  height: "fldJX9wnIt8UaaAGK",
+  gpa: "fld3mqnHZas6MpDhF",
+  infoSource: "fldN3L9zd7hlKjvNA",
 } as const;
 
 /** "Needs review" links are kept for staff but never shown to coaches. */
@@ -41,6 +46,7 @@ const FFF_REVIEW = "Needs review";
 const PUBLIC_FIELDS = [
   A.name, A.team, A.division, A.jersey, A.campNumber, A.gradYear, A.positions,
   A.club, A.hometown, A.fff, A.instagram, A.camp, A.fffMatch, A.fffFilm,
+  A.school, A.height, A.gpa,
 ];
 
 const S = {
@@ -76,6 +82,10 @@ export interface PublicAthlete {
   film: boolean;
   instagram?: string;
   camp: boolean;
+  school?: string;
+  /** Feet and inches, e.g. 5'6" */
+  height?: string;
+  gpa?: number;
 }
 
 export interface CoachSave {
@@ -162,6 +172,9 @@ export async function listEventAthletes(slug: string): Promise<PublicAthlete[]> 
         : { fff: str(f[A.fff]), film: Boolean(str(f[A.fff])) && f[A.fffFilm] === true }),
       instagram: str(f[A.instagram])?.replace(/^@/, ""),
       camp: f[A.camp] === true,
+      school: str(f[A.school]),
+      height: str(f[A.height]),
+      gpa: typeof f[A.gpa] === "number" && (f[A.gpa] as number) > 0 ? (f[A.gpa] as number) : undefined,
     }))
     .filter((a) => a.name)
     .sort((a, b) => a.name.localeCompare(b.name));

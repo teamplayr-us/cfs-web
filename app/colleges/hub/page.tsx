@@ -9,8 +9,8 @@ import { CONTACT_EMAIL } from "@/data/links";
 import { findCoachByEmail, RSVP_EVENTS } from "@/lib/coachRsvp";
 import { HUB_COOKIE, verifyHubToken } from "@/lib/coachHub";
 
-// College coach hub — the target of the QR code on the printed Dallas
-// coach credentials (collegeflagshowcase.com/coaches). Registered college
+// College Coach Hub (collegeflagshowcase.com/colleges/hub; /coaches
+// redirects here). For registered college coaches only. Registered college
 // coaches sign in by emailed link, then browse the event's athletes (Event
 // Athletes table), star them, keep private notes and request contact (the
 // family is emailed the coach's details; coaches never see family contacts).
@@ -18,7 +18,7 @@ import { HUB_COOKIE, verifyHubToken } from "@/lib/coachHub";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Coach Hub | College Flag Showcase Series",
+  title: "College Coach Hub | College Flag Showcase Series",
   robots: { index: false, follow: false },
 };
 
@@ -50,10 +50,13 @@ export default async function CoachHubPage({ searchParams }: Props) {
           <div className="wrap">
             <div className="section-head">
               <span className="eyebrow">{EYEBROW}</span>
-              <h1 className="reg-title">Coach Hub</h1>
+              <h1 className="reg-title">College Coach Hub</h1>
               <p>
-                For registered college coaches. Sign in with the email you
-                registered with and we&apos;ll send you a link.
+                For college coaches registered for College Flag Showcase
+                &ndash; Dallas: look up the athletes at the event, save the
+                ones you like and request contact with their families. Sign
+                in with the email you registered with and we&apos;ll send
+                you a link.
               </p>
             </div>
             <GuestPoolSignIn
@@ -90,7 +93,7 @@ export default async function CoachHubPage({ searchParams }: Props) {
         <div className="wrap">
           <div className="section-head">
             <span className="eyebrow">{EYEBROW}</span>
-            <h1 className="reg-title">Coach Hub</h1>
+            <h1 className="reg-title">College Coach Hub</h1>
             <p>
               Coach {coach.first} {coach.last} · {coach.program}
             </p>
