@@ -166,3 +166,77 @@ def foldover():
 
 if __name__ == "__main__":
     foldover()
+
+
+# ---- Print-ready single badges (crop marks + bleed) -----------------------
+# credentials-print-ready.pdf: one fold-over badge per page. Each page is the
+# 4 x 12 in trim + 0.125 in bleed on every edge + a 0.25 in slug that carries
+# the crop marks (at the trim) and dashed fold marks (middle). TrimBox and
+# BleedBox are set for the shop's RIP. Vector art; the only image (logo) is
+# 1200 ppi at print size.
+# credentials-print-ready-300dpi.pdf: the same pages flattened to 300 dpi,
+# for shops that ask for raster files.
+
+SLUG = 0.25 * PT
+PW, PH = FW + 2 * SLUG, FH + 2 * SLUG
+
+
+def single_marks_pdf(path):
+    tx0, tx1 = SLUG + BLEED, SLUG + FW - BLEED
+    ty0, ty1 = SLUG + BLEED, SLUG + FH - BLEED
+    fold_y = SLUG + FH / 2
+    G = 2  # pt gap between the bleed edge and a mark
+    sv = lambda y: PH - y
+    lines = []
+    for x in (tx0, tx1):
+        lines += [(x, sv(1), x, sv(SLUG - G), ""), (x, sv(PH - SLUG + G), x, sv(PH - 1), "")]
+    for y in (ty0, ty1):
+        lines += [(1, sv(y), SLUG - G, sv(y), ""), (PW - SLUG + G, sv(y), PW - 1, sv(y), "")]
+    for a, c in ((1, SLUG - G), (PW - SLUG + G, PW - 1)):
+        lines.append((a, sv(fold_y), c, sv(fold_y), ' stroke-dasharray="3 2"'))
+    svg = "".join(
+        f'<line x1="{a}" y1="{b}" x2="{c}" y2="{d}" stroke="#000" stroke-width="0.5"{e}/>'
+        for a, b, c, d, e in lines
+    )
+    win, hin = PW / PT, PH / PT
+    html = f"""<!doctype html><html><head><style>@page{{size:{win}in {hin}in;margin:0}}html,body{{margin:0}}</style></head>
+<body><svg xmlns="http://www.w3.org/2000/svg" width="{PW}pt" height="{PH}pt" viewBox="0 0 {PW} {PH}">{svg}</svg></body></html>"""
+    tmp = Path(tempfile.mkdtemp()) / "single.html"
+    tmp.write_text(html)
+    js = f"""
+const pw = await import('playwright').catch(() => import('/opt/node22/lib/node_modules/playwright/index.mjs'));
+const b = await pw.chromium.launch(); const p = await b.newPage();
+await p.goto('file://{tmp}'); await p.pdf({{path: '{path}', width: '{win}in', height: '{hin}in', printBackground: true}});
+await b.close();"""
+    subprocess.run(["node", "--input-type=module", "-e", js], check=True)
+
+
+def print_ready():
+    from pypdf.generic import RectangleObject
+
+    badges = PdfReader(HERE / "credentials-foldover.pdf").pages
+    mpath = Path(tempfile.mkdtemp()) / "single-marks.pdf"
+    single_marks_pdf(mpath)
+    w = PdfWriter()
+    for b in badges:
+        page = w.add_blank_page(PW, PH)
+        page.merge_page(PdfReader(mpath).pages[0])
+        page.merge_transformed_page(b, Transformation().translate(SLUG, SLUG))
+        page.bleedbox = RectangleObject([SLUG, SLUG, SLUG + FW, SLUG + FH])
+        page.trimbox = RectangleObject([SLUG + BLEED, SLUG + BLEED, SLUG + FW - BLEED, SLUG + FH - BLEED])
+    out = HERE / "credentials-print-ready.pdf"
+    w.write(out)
+
+    # 300 dpi flattened copy
+    import img2pdf
+
+    tmpd = Path(tempfile.mkdtemp())
+    subprocess.run(["pdftoppm", "-r", "300", "-png", str(out), str(tmpd / "p")], check=True)
+    pngs = sorted(tmpd.glob("p-*.png"))
+    layout = img2pdf.get_layout_fun((PW, PH))
+    (HERE / "credentials-print-ready-300dpi.pdf").write_bytes(img2pdf.convert([str(p) for p in pngs], layout_fun=layout))
+    print(f"print-ready: {len(badges)} badges, {PW / PT:.2f} x {PH / PT:.2f} in pages (vector + 300 dpi)")
+
+
+if __name__ == "__main__":
+    print_ready()
