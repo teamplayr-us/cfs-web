@@ -380,7 +380,7 @@ footer a:hover{color:var(--chalk)}
 .team-row-status{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--steel);text-align:right}
 .team-row-status.saved{color:#1E8E3E}
 .team-row-status.error{color:var(--red)}
-.team-row-fields{display:grid;grid-template-columns:1fr auto 84px;gap:10px;align-items:end}
+.team-row-fields{display:grid;grid-template-columns:1fr auto 96px;gap:10px;align-items:end}
 .team-f{display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--steel)}
 .team-f input,.team-f select{font-family:var(--body);font-size:16px;font-weight:500;color:var(--navy);background:var(--chalk);border:2px solid var(--navy);padding:9px 10px;letter-spacing:0;text-transform:none;width:100%;min-width:0}
 .team-h{display:flex;gap:6px}

@@ -91,7 +91,7 @@ function Row({ token, a }: { token: string; a: TeamAthlete }) {
             inputMode="decimal"
             value={gpa}
             maxLength={4}
-            placeholder="3.6"
+            placeholder="e.g. 3.6"
             onChange={(e) => setGpa(e.target.value.replace(/[^0-9.]/g, ""))}
             onBlur={() => save({ gpa: gpa.trim() })}
           />
