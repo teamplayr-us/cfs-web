@@ -28,7 +28,7 @@ const { chromium } = await import("playwright").catch(() =>
 );
 
 const coaches = JSON.parse(readFileSync(resolve(process.argv[2]), "utf8"));
-const BLANKS = Number(process.env.BLANKS ?? 4);
+const BLANKS = Number(process.env.BLANKS ?? 0); // write-in cards replaced by "Coach" cards (Dec 9)
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
