@@ -7,6 +7,26 @@ import { POSITIONS, positionCode, type PositionCode } from "@/lib/positions";
 type Tab = "athletes" | "list" | "schedule";
 const DIVISIONS = ["12U", "14U", "16U", "18U"];
 
+type SortKey = "team" | "name" | "jersey" | "camp" | "class" | "height" | "gpa";
+const SORTS: [SortKey, string][] = [
+  ["team", "Team"],
+  ["name", "Name (A–Z)"],
+  ["jersey", "Tournament #"],
+  ["camp", "Camp #"],
+  ["class", "Class (oldest first)"],
+  ["height", "Height (tallest first)"],
+  ["gpa", "GPA (highest first)"],
+];
+
+/** 5'6" → 66 */
+function inches(h?: string): number | null {
+  const m = h?.match(/(\d)\s*'\s*(\d{1,2})?/);
+  return m ? Number(m[1]) * 12 + Number(m[2] ?? 0) : null;
+}
+const num = (v?: string | number | null) => (v === undefined || v === null || v === "" ? null : Number(v));
+/** ascending with blanks last */
+const asc = (a: number | null, b: number | null) => (a === null ? (b === null ? 0 : 1) : b === null ? -1 : a - b);
+
 export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }) {
   const [tab, setTab] = useState<Tab>("athletes");
   const [athletes, setAthletes] = useState<PublicAthlete[] | null>(null);
@@ -17,6 +37,10 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
   const [campOnly, setCampOnly] = useState(false);
   const [filmOnly, setFilmOnly] = useState(false);
   const [position, setPosition] = useState<PositionCode | "">("");
+  const [gradYear, setGradYear] = useState("");
+  const [team, setTeam] = useState("");
+  const [sort, setSort] = useState<SortKey>("team");
+  const [showFilters, setShowFilters] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
 
   useEffect(() => {
@@ -84,6 +108,8 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
       if (campOnly && !a.camp) return false;
       if (filmOnly && !a.film) return false;
       if (position && !a.positionCodes?.includes(position)) return false;
+      if (gradYear && String(a.gradYear ?? "") !== gradYear) return false;
+      if (team && a.team !== team) return false;
       if (!words.length) return true;
       const hay = [a.name, a.team, a.club, a.positions, a.hometown, a.gradYear, a.school]
         .filter(Boolean)
@@ -100,7 +126,42 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
         return hay.includes(w);
       });
     });
-  }, [athletes, query, division, campOnly, filmOnly, position]);
+  }, [athletes, query, division, campOnly, filmOnly, position, gradYear, team]);
+
+  const sorted = useMemo(() => {
+    const out = [...filtered];
+    const by = {
+      team: (a: PublicAthlete, b: PublicAthlete) =>
+        (a.team ?? "").localeCompare(b.team ?? "") || asc(num(a.jersey), num(b.jersey)),
+      name: (a: PublicAthlete, b: PublicAthlete) => a.name.localeCompare(b.name),
+      jersey: (a: PublicAthlete, b: PublicAthlete) => asc(num(a.jersey), num(b.jersey)),
+      camp: (a: PublicAthlete, b: PublicAthlete) => asc(num(a.campNumber), num(b.campNumber)),
+      class: (a: PublicAthlete, b: PublicAthlete) => asc(num(a.gradYear), num(b.gradYear)),
+      height: (a: PublicAthlete, b: PublicAthlete) => asc(-(inches(a.height) ?? NaN) || null, -(inches(b.height) ?? NaN) || null),
+      gpa: (a: PublicAthlete, b: PublicAthlete) => asc(a.gpa ? -a.gpa : null, b.gpa ? -b.gpa : null),
+    }[sort];
+    return out.sort((a, b) => by(a, b) || a.name.localeCompare(b.name));
+  }, [filtered, sort]);
+
+  const classes = useMemo(
+    () => Array.from(new Set((athletes ?? []).map((a) => a.gradYear).filter(Boolean) as number[])).sort(),
+    [athletes],
+  );
+  const teams = useMemo(
+    () => Array.from(new Set((athletes ?? []).map((a) => a.team).filter(Boolean) as string[])).sort((a, b) => a.localeCompare(b)),
+    [athletes],
+  );
+  const panelFilters = [division, position, gradYear, team, campOnly, filmOnly].filter(Boolean).length;
+  const activeFilters = panelFilters + (query.trim() ? 1 : 0);
+  function clearAll() {
+    setQuery("");
+    setDivision("");
+    setPosition("");
+    setGradYear("");
+    setTeam("");
+    setCampOnly(false);
+    setFilmOnly(false);
+  }
 
   const listed = useMemo(
     () => (athletes ?? []).filter((a) => save(a.id).saved || save(a.id).note || save(a.id).contactRequestedAt),
@@ -220,51 +281,79 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
             <input
               type="search"
               inputMode="search"
-              placeholder="Search name, team, position or number"
+              placeholder="Search name, school, team or number"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Search athletes"
             />
-            <div className="hub-chips">
+            <div className="hub-bar">
               <button
                 type="button"
-                className={!division && !campOnly && !filmOnly && !position ? "on" : ""}
-                onClick={() => {
-                  setDivision("");
-                  setCampOnly(false);
-                  setFilmOnly(false);
-                  setPosition("");
-                }}
+                className={`hub-filter-btn${showFilters ? " on" : ""}`}
+                aria-expanded={showFilters}
+                onClick={() => setShowFilters(!showFilters)}
               >
-                All
+                Filters{panelFilters ? ` · ${panelFilters}` : ""}
               </button>
-              {DIVISIONS.map((d) => (
-                <button key={d} type="button" className={division === d ? "on" : ""} onClick={() => setDivision(division === d ? "" : d)}>
-                  {d}
-                </button>
-              ))}
-              <button type="button" className={campOnly ? "on" : ""} onClick={() => setCampOnly(!campOnly)}>
-                Camp
-              </button>
-              <button type="button" className={filmOnly ? "on" : ""} onClick={() => setFilmOnly(!filmOnly)}>
-                Film
-              </button>
+              <label className="hub-sort">
+                <span>Sort</span>
+                <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
+                  {SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                </select>
+              </label>
             </div>
-            <div className="hub-chips" aria-label="Position">
-              {POSITIONS.map((p) => (
-                <button
-                  key={p.code}
-                  type="button"
-                  className={position === p.code ? "on" : ""}
-                  onClick={() => setPosition(position === p.code ? "" : p.code)}
-                >
-                  {p.label}
-                </button>
-              ))}
+            <div className={`hub-panel${showFilters ? " open" : ""}`}>
+            <div className="hub-selects">
+              <label>
+                <span>Division</span>
+                <select value={division} onChange={(e) => setDivision(e.target.value)}>
+                  <option value="">All</option>
+                  {DIVISIONS.map((d) => <option key={d} value={d}>{d}</option>)}
+                </select>
+              </label>
+              <label>
+                <span>Position</span>
+                <select value={position} onChange={(e) => setPosition(e.target.value as PositionCode | "")}>
+                  <option value="">All</option>
+                  {POSITIONS.map((p) => <option key={p.code} value={p.code}>{p.label}</option>)}
+                </select>
+              </label>
+              <label>
+                <span>Class</span>
+                <select value={gradYear} onChange={(e) => setGradYear(e.target.value)}>
+                  <option value="">All</option>
+                  {classes.map((y) => <option key={y} value={String(y)}>{y}</option>)}
+                </select>
+              </label>
+              <label>
+                <span>Team</span>
+                <select value={team} onChange={(e) => setTeam(e.target.value)}>
+                  <option value="">All</option>
+                  {teams.map((t) => <option key={t} value={t}>{t}</option>)}
+                </select>
+              </label>
             </div>
-            <p className="reg-fineprint">{filtered.length} athlete{filtered.length === 1 ? "" : "s"}</p>
+            <div className="hub-toggles">
+              <label className={campOnly ? "on" : ""}>
+                <input type="checkbox" checked={campOnly} onChange={(e) => setCampOnly(e.target.checked)} />
+                In camp
+              </label>
+              <label className={filmOnly ? "on" : ""}>
+                <input type="checkbox" checked={filmOnly} onChange={(e) => setFilmOnly(e.target.checked)} />
+                Has film
+              </label>
+            </div>
+            </div>
+            <p className="hub-count">
+              {sorted.length === athletes.length
+                ? `${athletes.length} athletes`
+                : `${sorted.length} of ${athletes.length} athletes`}
+              {activeFilters > 0 && (
+                <button type="button" onClick={clearAll}>Clear</button>
+              )}
+            </p>
           </div>
-          <div className="hub-list">{filtered.map(card)}</div>
+          <div className="hub-list">{sorted.map(card)}</div>
         </>
       )}
 
