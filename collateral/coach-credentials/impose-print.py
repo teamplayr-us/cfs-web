@@ -234,7 +234,13 @@ def print_ready():
     subprocess.run(["pdftoppm", "-r", "300", "-png", str(out), str(tmpd / "p")], check=True)
     pngs = sorted(tmpd.glob("p-*.png"))
     layout = img2pdf.get_layout_fun((PW, PH))
-    (HERE / "credentials-print-ready-300dpi.pdf").write_bytes(img2pdf.convert([str(p) for p in pngs], layout_fun=layout))
+    flat = HERE / "credentials-print-ready-300dpi.pdf"
+    flat.write_bytes(img2pdf.convert([str(p) for p in pngs], layout_fun=layout))
+    fw = PdfWriter(clone_from=flat)
+    for page in fw.pages:
+        page.bleedbox = RectangleObject([SLUG, SLUG, SLUG + FW, SLUG + FH])
+        page.trimbox = RectangleObject([SLUG + BLEED, SLUG + BLEED, SLUG + FW - BLEED, SLUG + FH - BLEED])
+    fw.write(flat)
     print(f"print-ready: {len(badges)} badges, {PW / PT:.2f} x {PH / PT:.2f} in pages (vector + 300 dpi)")
 
 
