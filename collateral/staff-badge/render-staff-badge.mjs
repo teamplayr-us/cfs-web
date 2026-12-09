@@ -95,7 +95,7 @@ const front = `<div class="panel bottom">
 
 const back = `<div class="panel top">
   <div class="yards"></div>
-  <p class="title" style="top:.62in">Staff <em>Quick Links</em></p>
+  <p class="title" style="top:.62in">Quick <em>Links</em></p>
   <p class="sub" style="top:1.06in">Scan with your phone camera</p>
   <div class="qrs" style="top:1.42in">
     <div class="q"><h3>Field Map</h3><div class="box"><img src="${QR_MAP}" alt="" /></div><p>Venue field map<br>(PDF)</p></div>
