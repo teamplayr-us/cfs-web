@@ -10,7 +10,8 @@
 // coaches.json: [{ "first","last","title","program","division","role","logo" }]
 //   (logo is ignored: founder prefers the program name large, Dec 2 2026)
 // Back carries the weekend agenda (times from lib/coachRsvp.ts RSVP_EVENTS;
-// qr-coaches.svg is kept but no longer printed,
+// The back carries a QR code (qr-dallas-weekend.svg) to /colleges/dallas
+// (field map + weekend agenda). qr-coaches.svg is kept but no longer printed,
 // the coach hub; email sign-in) — regenerate the SVG if that URL changes.
 // Outputs (collateral/coach-credentials/):
 //   coach-credentials-fronts.pdf, coach-credentials-back.pdf,
@@ -89,6 +90,11 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:"Arch
 .back .note{margin-top:.09in;font-family:"Archivo",sans-serif;font-size:9pt;line-height:1.45;color:#5C5A5E}
 .back .note b{color:#0A0A0B}
 .back .sched .row{padding:.065in 0}
+.scan{margin-top:.2in;display:flex;justify-content:center}
+.scan .qr{width:2.15in;height:2.15in;padding:.12in;background:#FFFFFF;border:3px solid #0A0A0B}
+.scan .qr img{width:100%;height:100%;display:block}
+.scan-k{margin-top:.14in;font-family:"JBM",monospace;font-weight:700;font-size:8.5pt;letter-spacing:.12em;text-transform:uppercase;color:#FF2D8E}
+.scan-u{margin-top:.04in;font-family:"Archivo",sans-serif;font-weight:700;font-size:9.5pt;color:#0A0A0B}
 .app{margin:auto 0;width:100%;display:flex;justify-content:center}
 .app .qr{flex-shrink:0;width:2.1in;height:2.1in;background:#F7F5F6;padding:.14in;border-radius:.1in}
 .app .qr img{width:100%;height:100%;display:block}
@@ -124,15 +130,13 @@ function blank() {
   </div><div class="band"><span class="role">College Coach</span></div></section>`;
 }
 
+const QR = pathToFileURL(join(here, "qr-dallas-weekend.svg"));
 const back = `<section class="card back"><div class="yards"></div><div class="glow"></div><div class="safe">
   <div class="slotzone"></div>${head}
-  <h2 style="margin-top:.14in">Weekend <em>Agenda</em></h2><p class="sub">All times Central</p>
-  <div class="sched">
-    <div class="row"><p class="d">Fri, Dec 11 &middot; 3:00&ndash;5:30 PM</p><p class="e">Showcase Combine &amp; Camp</p><p class="w">Craig Ranch Sports Complex</p></div>
-    <div class="row"><p class="d">Fri, Dec 11 &middot; 7:00&ndash;8:30 PM</p><p class="e">Coaches Welcome Event</p><p class="w">Sheraton McKinney Hotel</p></div>
-    <div class="row"><p class="d">Sat, Dec 12 &middot; 8:00 AM&ndash;4:00 PM</p><p class="e">Showcase Tournament</p><p class="w">Craig Ranch Sports Complex</p></div>
-    <div class="row"><p class="d">Sun, Dec 13 &middot; 8:00 AM&ndash;4:00 PM</p><p class="e">Showcase Tournament</p><p class="w">Craig Ranch Sports Complex</p></div>
-  </div>
+  <h2 style="margin-top:.16in">Field Map <em>&amp;</em> Agenda</h2>
+  <div class="scan"><div class="qr"><img src="${QR}" alt="" /></div></div>
+  <p class="scan-k">Scan for the field map and weekend agenda</p>
+  <p class="scan-u">collegeflagshowcase.com/colleges/dallas</p>
   <p class="note">This credential gives you <b>sideline access all weekend</b>. Questions on site? Email <b>info@collegeflagshowcase.com</b>.</p>
   </div></section>`;
 
