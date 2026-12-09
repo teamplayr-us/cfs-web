@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { coachAccess, linkToken } from "@/lib/guestPool";
 import {
+  emailButton,
   emailLayout,
   escapeHtml,
   NOTIFY_EMAIL,
@@ -42,7 +43,7 @@ export async function POST(req: Request) {
       html: emailLayout(
         "Guest Player Pool",
         `<p>Use the button below to open the guest player pool for ${escapeHtml(access.orgs.join(", "))}. The link works for 24 hours; after you sign in, this device stays signed in for 30 days.</p>
-         <p style="margin:22px 0;"><a href="${link}" style="display:inline-block;background:#FF2D8E;color:#FFFFFF;padding:14px 28px;font-weight:bold;text-decoration:none;text-transform:uppercase;letter-spacing:1px;">Open the Guest Player Pool</a></p>
+         ${emailButton(link, "Open the Guest Player Pool")}
          <p style="font-size:13px;color:#5C5A5E;">Didn&rsquo;t ask for this? You can ignore this email.</p>`,
       ),
     });

@@ -6,6 +6,7 @@ import {
   upsertCoachSave,
 } from "@/lib/eventAthletes";
 import {
+  emailButton,
   emailLayout,
   escapeHtml,
   NOTIFY_EMAIL,
@@ -63,7 +64,7 @@ export async function POST(req: Request) {
         `<p>${greeting}</p>
          <p><b>${escapeHtml(coachLine)}</b>, a registered college coach at College Flag Showcase &ndash; Dallas, would like to connect with your family about ${escapeHtml(athlete.first)}.</p>
          <p>If you&rsquo;re interested, email ${escapeHtml(coachRef)} directly. You or ${escapeHtml(athlete.first)} can write; replying to this email also goes straight to the coach.</p>
-         <p style="margin:22px 0;"><a href="${escapeHtml(mailto)}" style="display:inline-block;background:#FF2D8E;color:#FFFFFF;padding:14px 28px;font-weight:bold;text-decoration:none;text-transform:uppercase;letter-spacing:1px;">Email ${escapeHtml(coachRef)}</a></p>
+         ${emailButton(escapeHtml(mailto), `Email ${coachRef}`)}
          <p><a href="mailto:${escapeHtml(coach.email)}">${escapeHtml(coach.email)}</a></p>
          <p>Whether and when you respond is entirely your choice.</p>
          <p style="font-size:13px;color:#5C5A5E;">${COMPLIANCE}</p>`,

@@ -10,7 +10,7 @@
 // re-send one team.
 
 import { NextResponse } from "next/server";
-import { emailLayout, escapeHtml } from "@/lib/email";
+import { emailButton, emailLayout, escapeHtml } from "@/lib/email";
 import { CONTACT_EMAIL } from "@/data/links";
 
 export const runtime = "nodejs";
@@ -38,13 +38,12 @@ interface Team {
 const subject = (t: Team) => `Action needed: Add high school, height and GPA for ${t.team}`;
 
 function emailHtml(t: Team) {
-  const btn = `display:inline-block;background:#FF2D8E;color:#FFFFFF;padding:14px 28px;font-weight:bold;text-decoration:none;text-transform:uppercase;letter-spacing:1px;`;
   return emailLayout(
     "Your Athletes' Info",
     `<p>Hi Coach,</p>
      <p>More than 20 college coaches are registered for College Flag Showcase &ndash; Dallas this weekend, and they&rsquo;ll look up your athletes in our College Coach Hub.</p>
      <p>Please add each athlete&rsquo;s <b>high school, height and GPA</b> so it shows on her card. It takes a few minutes, and everything saves as you go. Please finish by <b>Thursday, December 10</b>.</p>
-     <p style="margin:22px 0;"><a href="${t.link}" style="${btn}">Add ${escapeHtml(t.team)} Info</a></p>
+     ${emailButton(t.link, `Add ${t.team} Info`)}
      <p style="font-size:13px;color:#5C5A5E;">This link is private to your team&rsquo;s coaches. Leave anything you don&rsquo;t know blank. GPA: unweighted, if you know it.</p>
      <p>Thank you,<br>Allen Hamilton<br>College Flag Showcase Series</p>`,
   );

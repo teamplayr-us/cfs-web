@@ -64,25 +64,41 @@ export async function sendEmail({
   }
 }
 
-/** Branded shell for every email: dark header, pink rule, chalk body. */
+/** Branded shell for every email: dark header, pink rule, chalk body.
+ * Table-based with bgcolor attributes so Outlook and other clients that
+ * drop CSS backgrounds still show the dark header (Dec 9, 2026 fix). */
 export function emailLayout(heading: string, bodyHtml: string): string {
   return `<!DOCTYPE html>
 <html>
 <body style="margin:0;padding:0;background:#F7F5F6;font-family:Arial,Helvetica,sans-serif;color:#0A0A0B;">
-  <div style="max-width:560px;margin:0 auto;padding:24px 16px;">
-    <div style="background:#0A0A0B;padding:22px 26px;border-bottom:4px solid #FF2D8E;">
-      <div style="font-size:11px;font-weight:bold;letter-spacing:2px;color:#FF2D8E;text-transform:uppercase;">College Flag Showcase Series</div>
-      <div style="font-size:24px;font-weight:bold;color:#F7F5F6;text-transform:uppercase;margin-top:6px;">${heading}</div>
-    </div>
-    <div style="background:#FFFFFF;padding:24px 26px;border:1px solid #E6E2E5;border-top:0;font-size:15px;line-height:1.6;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F7F5F6" style="background:#F7F5F6;">
+  <tr><td align="center" style="padding:24px 16px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+      <tr><td bgcolor="#0A0A0B" style="background:#0A0A0B;padding:22px 26px;border-bottom:4px solid #FF2D8E;font-family:Arial,Helvetica,sans-serif;">
+        <div style="font-size:11px;font-weight:bold;letter-spacing:2px;color:#FF2D8E;text-transform:uppercase;">College Flag Showcase Series</div>
+        <div style="font-size:24px;font-weight:bold;color:#F7F5F6;text-transform:uppercase;margin-top:6px;">${heading}</div>
+      </td></tr>
+      <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:24px 26px;border:1px solid #E6E2E5;border-top:0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#0A0A0B;">
       ${bodyHtml}
-    </div>
-    <div style="padding:16px 8px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#5C5A5E;text-align:center;">
-      collegeflagshowcase.com &nbsp;·&nbsp; ${CONTACT_EMAIL}
-    </div>
-  </div>
+      </td></tr>
+      <tr><td align="center" style="padding:16px 8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#5C5A5E;">
+        collegeflagshowcase.com &nbsp;·&nbsp; ${CONTACT_EMAIL}
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
 </body>
 </html>`;
+}
+
+/** Pink call-to-action button that survives clients that strip CSS
+ * backgrounds (bgcolor cell + matching border). `href` must already be
+ * escaped/encoded by the caller; the label is escaped here. */
+export function emailButton(href: string, label: string): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0;"><tr>
+  <td bgcolor="#FF2D8E" style="background:#FF2D8E;border:2px solid #FF2D8E;">
+    <a href="${href}" target="_blank" style="display:inline-block;padding:14px 28px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;color:#FFFFFF;text-decoration:none;text-transform:uppercase;letter-spacing:1px;">${escapeHtml(label)}</a>
+  </td></tr></table>`;
 }
 
 /** Mono-label detail rows for internal notification emails. */
