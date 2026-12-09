@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Venue Map — Dallas</title>
+<!-- Series-branded venue map for College Flag Showcase – Dallas.
+     Layout redrawn from the ISI field map + fan zone map (founder, Dec 9 2026).
+     Address: data/events.ts. Credential pickup: founder, Dec 9 2026.
+     Render: node collateral/render-venue-map.mjs -->
+<style>
+  @font-face{font-family:"Big Shoulders Display";src:url(fonts/big-shoulders.woff2) format("woff2");font-weight:100 900}
+  @font-face{font-family:"Archivo";src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900}
+  @font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono.woff2) format("woff2");font-weight:100 900}
+  :root{
+    --black:#0A0A0B; --pink:#FF2D8E; --chalk:#F7F5F6; --steel:#5C5A5E;
+    --hair:#E6E2E5; --hairdark:#242127; --muted:#C9C4C9;
+    --display:"Big Shoulders Display",sans-serif;
+    --body:"Archivo",sans-serif;
+    --mono:"JetBrains Mono",monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  @page{size:letter;margin:0}
+  html,body{width:8.5in;height:11in;overflow:hidden}
+  body{font-family:var(--body);background:var(--chalk);color:var(--black);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page{width:8.5in;height:11in;display:flex;flex-direction:column}
+
+  .head{background:var(--black);color:var(--chalk);padding:20px 34px 18px;border-bottom:6px solid var(--pink);display:flex;align-items:center;gap:20px}
+  .head img{width:74px;height:74px}
+  .kicker{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.18em;color:var(--pink);text-transform:uppercase}
+  h1{font-family:var(--display);font-weight:800;font-size:50px;line-height:.92;text-transform:uppercase;margin-top:6px}
+  h1 em{font-style:normal;color:var(--pink)}
+  .where{margin-left:auto;text-align:right;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1.6;color:var(--muted)}
+  .where b{color:var(--chalk)}
+
+  .mapwrap{flex:1;position:relative;overflow:hidden}
+  .mapbox{position:absolute;left:50%;top:14px;width:723px;height:795px;margin-left:-361.5px}
+  .map{position:absolute;left:0;top:0;width:952px;height:1046px;transform:scale(.7595);transform-origin:0 0}
+  .map > *{position:absolute}
+
+  /* ground */
+  .road{left:0;top:0;width:952px;height:46px;background:var(--black);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;font-size:15px;letter-spacing:.22em;color:var(--chalk);text-transform:uppercase}
+  .road::before,.road::after{content:"";flex:1;margin:0 26px;border-top:3px dashed #5A565C}
+  .lane{background:#D9D4D8}
+  .lot{background:var(--hair);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 21px,#FFFFFF 21px,#FFFFFF 24px)}
+  .p{width:46px;height:46px;background:var(--black);color:var(--chalk);font-family:var(--display);font-weight:800;font-size:34px;display:flex;align-items:center;justify-content:center;border:3px solid var(--black)}
+  .tag{background:var(--black);color:var(--chalk);font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2}
+  .entrance{background:var(--black);color:var(--chalk)}
+  .arrow-down{width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:20px solid var(--black)}
+  .stem{background:var(--black)}
+
+  /* fields */
+  .block{background:var(--hairdark);border:3px solid var(--black)}
+  .field{background:var(--black);border:2px solid #4A464C;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:46px;letter-spacing:.02em;color:var(--chalk);text-transform:uppercase}
+  .field::before,.field::after{content:"";position:absolute;top:0;bottom:0;width:0;border-left:2px solid #4A464C}
+  .field::before{left:22px}.field::after{right:22px}
+  .field small{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.16em;color:var(--muted);margin-right:10px;align-self:center}
+  .walk{background:#D9D4D8}
+  .tofields{width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent}
+  .tofields.up{border-bottom:22px solid var(--black)}
+  .tofields.down{border-top:22px solid var(--black)}
+
+  /* concourse */
+  .concourse{background:#FFFFFF;border:3px solid var(--black)}
+  .fz{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.2em;color:var(--steel);text-transform:uppercase}
+  .spot{background:#FFFFFF;border:3px solid var(--black);font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;padding:0 4px}
+  .spot.dark{background:var(--black);color:var(--chalk)}
+  .spot.gate{background:var(--black);color:var(--pink);font-family:var(--display);font-size:28px;letter-spacing:.06em}
+  .row-label{background:var(--pink);color:#FFFFFF;border:3px solid var(--black);box-shadow:6px 6px 0 var(--black);font-family:var(--display);font-weight:800;font-size:25px;line-height:.92;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .booth{width:22px;height:22px;background:var(--pink);border:3px solid var(--black)}
+
+  /* emergency */
+  .exit{display:flex;align-items:center}
+  .exit span{background:#FFFFFF;border:3px solid var(--black);font-family:var(--mono);font-weight:700;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;padding:5px 8px;line-height:1.2;text-align:center}
+  .exit i{display:block;width:26px;border-top:3px solid var(--black);position:relative}
+  .exit i::after{content:"";position:absolute;right:-2px;top:-9px;border-top:7.5px solid transparent;border-bottom:7.5px solid transparent;border-left:12px solid var(--black)}
+
+  .foot{background:var(--black);color:var(--chalk);padding:16px 34px 18px;display:grid;grid-template-columns:1.05fr 1fr;gap:22px;align-items:start}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:9px 16px}
+  .lg{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .lg .sw{width:18px;height:18px;flex-shrink:0;border:2px solid var(--chalk)}
+  .lg .sw.pink{background:var(--pink)}
+  .lg .sw.fld{background:var(--black);border-color:#6A666C;font-size:0}
+  .lg .sw.lot{background:var(--hair);border-color:var(--hair)}
+  .lg .sw.p{width:18px;height:18px;font-size:14px;border:2px solid var(--chalk)}
+  .info .k{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--pink);text-transform:uppercase}
+  .info p{font-size:12.5px;line-height:1.45;color:var(--muted);margin-top:3px}
+  .info p b{color:var(--chalk)}
+  .info p + .k{margin-top:9px}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <img src="../public/logo.png" alt="" />
+    <div>
+      <p class="kicker">College Flag Showcase – Dallas &middot; Dec 11&ndash;13, 2026</p>
+      <h1>Venue <em>Map</em></h1>
+    </div>
+    <p class="where"><b>Craig Ranch Sports Complex</b><br>6375 Collin McKinney Pkwy<br>McKinney, TX 75070</p>
+  </div>
+
+  <div class="mapwrap"><div class="mapbox"><div class="map">
+    <div class="road">Collin McKinney Parkway</div>
+
+    <!-- entrance lane + lots -->
+    <div class="lane" style="left:127px;top:46px;width:63px;height:1000px"></div>
+    <div class="lane" style="left:0;top:492px;width:180px;height:63px"></div>
+    <div class="stem" style="left:155px;top:46px;width:7px;height:22px"></div>
+    <div class="arrow-down" style="left:142px;top:66px"></div>
+    <div class="tag entrance" style="left:28px;top:94px;width:262px;height:40px">Venue Entrance</div>
+
+    <div class="lot" style="left:17px;top:150px;width:101px;height:330px"></div>
+    <div class="lot" style="left:201px;top:150px;width:101px;height:330px"></div>
+    <div class="p" style="left:136px;top:300px">P</div>
+    <div class="tag" style="left:74px;top:358px;width:170px;height:36px">Parking</div>
+
+    <div class="lot" style="left:17px;top:570px;width:101px;height:300px"></div>
+    <div class="lot" style="left:17px;top:890px;width:101px;height:150px"></div>
+    <div class="lot" style="left:201px;top:570px;width:101px;height:470px"></div>
+    <div class="p" style="left:136px;top:922px">P</div>
+    <div class="tag" style="left:52px;top:980px;width:214px;height:36px">Bus Parking</div>
+
+    <div class="exit" style="left:150px;top:214px"><span>Emergency<br>Exit</span><i></i></div>
+    <div class="exit" style="left:150px;top:846px"><span>Emergency<br>Exit</span><i></i></div>
+
+    <!-- north fields -->
+    <div class="block" style="left:322px;top:63px;width:277px;height:380px"></div>
+    <div class="field" style="left:338px;top:80px;width:245px;height:103px"><small>Field</small>9A</div>
+    <div class="field" style="left:338px;top:201px;width:245px;height:103px"><small>Field</small>9B</div>
+    <div class="field" style="left:338px;top:322px;width:245px;height:103px"><small>Field</small>9C</div>
+    <div class="walk" style="left:599px;top:63px;width:59px;height:387px"></div>
+    <div class="block" style="left:658px;top:63px;width:276px;height:380px"></div>
+    <div class="field" style="left:673px;top:179px;width:245px;height:103px"><small>Field</small>10A</div>
+    <div class="field" style="left:673px;top:311px;width:245px;height:103px"><small>Field</small>10B</div>
+    <div class="tofields up" style="left:614px;top:418px"></div>
+
+    <!-- concourse / fan zone -->
+    <div class="concourse" style="left:175px;top:450px;width:777px;height:200px"></div>
+    <div class="fz" style="left:196px;top:463px">Fan Zone</div>
+    <div class="spot gate" style="left:190px;top:492px;width:90px;height:56px">Gate</div>
+    <div class="spot dark" style="left:290px;top:492px;width:92px;height:56px">Stage</div>
+    <div class="spot dark" style="left:392px;top:492px;width:206px;height:56px">Concessions<br>&amp; Restrooms</div>
+    <div class="spot" style="left:190px;top:574px;width:146px;height:56px">Team<br>Check-in</div>
+    <div class="spot" style="left:346px;top:574px;width:98px;height:56px">Vendors</div>
+    <div class="spot" style="left:454px;top:574px;width:70px;height:56px">Merch</div>
+    <div class="spot" style="left:534px;top:574px;width:118px;height:56px">Tournament<br>HQ</div>
+    <div class="spot" style="left:640px;top:512px;width:92px;height:62px">Strike<br>Setup</div>
+
+    <!-- College Row: ring of booths -->
+    <div class="row-label" style="left:800px;top:510px;width:104px;height:68px">College<br>Row</div>
+
+    <div class="tofields down" style="left:614px;top:652px"></div>
+    <div class="walk" style="left:599px;top:650px;width:59px;height:9px"></div>
+
+    <!-- south fields -->
+    <div class="block" style="left:322px;top:659px;width:277px;height:380px"></div>
+    <div class="field" style="left:338px;top:676px;width:245px;height:103px"><small>Field</small>11A</div>
+    <div class="field" style="left:338px;top:797px;width:245px;height:103px"><small>Field</small>11B</div>
+    <div class="field" style="left:338px;top:918px;width:245px;height:103px"><small>Field</small>11C</div>
+    <div class="walk" style="left:599px;top:676px;width:59px;height:363px"></div>
+    <div class="block" style="left:658px;top:659px;width:276px;height:380px"></div>
+    <div class="field" style="left:673px;top:676px;width:245px;height:103px"><small>Field</small>12A</div>
+    <div class="field" style="left:673px;top:797px;width:245px;height:103px"><small>Field</small>12B</div>
+  </div></div></div>
+
+  <div class="foot">
+    <div class="legend">
+      <div class="lg"><span class="sw pink"></span>College Row booth</div>
+      <div class="lg"><span class="sw fld"></span>Game field</div>
+      <div class="lg"><span class="sw p">P</span>Parking</div>
+      <div class="lg"><span class="sw lot"></span>Parking lot</div>
+    </div>
+    <div class="info">
+      <p class="k">College coach credentials</p>
+      <p><b>Fri from 2:00 PM</b> at Combine &amp; Camp check-in, or <b>Sat from 8:00 AM</b> at Team Check-in.</p>
+      <p class="k">Questions</p>
+      <p>info@collegeflagshowcase.com</p>
+    </div>
+  </div>
+</div>
+<script>
+  // place College Row booths in a ring around the label (center 863,544)
+  const map = document.querySelector(".map");
+  const cx = 852, cy = 544, rx = 88, ry = 80, n = 12;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + Math.PI / n;
+    const b = document.createElement("div");
+    b.className = "booth";
+    b.style.left = (cx + rx * Math.cos(a) - 11) + "px";
+    b.style.top = (cy + ry * Math.sin(a) - 11) + "px";
+    map.appendChild(b);
+  }
+</script>
+</body>
+</html>
