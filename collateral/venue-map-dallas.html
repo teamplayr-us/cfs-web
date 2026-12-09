@@ -55,6 +55,8 @@
   .field::before{left:22px}.field::after{right:22px}
   .field small{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.16em;color:var(--muted);margin-right:10px;align-self:center}
   .walk{background:#D9D4D8}
+  .block.camp{border:5px solid var(--pink)}
+  .camp-tag{background:var(--pink);color:#FFFFFF;border:3px solid var(--black);font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;z-index:2}
   .tofields{width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent}
   .tofields.up{border-bottom:22px solid var(--black)}
   .tofields.down{border-top:22px solid var(--black)}
@@ -80,6 +82,7 @@
   .lg .sw{width:18px;height:18px;flex-shrink:0;border:2px solid var(--chalk)}
   .lg .sw.pink{background:var(--pink)}
   .lg .sw.fld{background:var(--black);border-color:#6A666C;font-size:0}
+  .lg .sw.camp{background:var(--black);border:3px solid var(--pink)}
   .lg .sw.lot{background:var(--hair);border-color:var(--hair)}
   .lg .sw.p{width:18px;height:18px;font-size:14px;border:2px solid var(--chalk)}
   .info .k{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--pink);text-transform:uppercase}
@@ -124,8 +127,9 @@
     <div class="exit" style="left:150px;top:846px"><span>Emergency<br>Exit</span><i></i></div>
 
     <!-- north fields -->
-    <div class="block" style="left:322px;top:63px;width:277px;height:380px"></div>
-    <div class="field" style="left:338px;top:80px;width:245px;height:103px"><small>Field</small>9A</div>
+    <div class="block camp" style="left:322px;top:63px;width:277px;height:380px"></div>
+    <div class="camp-tag" style="left:338px;top:49px;width:245px;height:28px">Fri &middot; Combine &amp; Camp</div>
+    <div class="field" style="left:338px;top:84px;width:245px;height:103px"><small>Field</small>9A</div>
     <div class="field" style="left:338px;top:201px;width:245px;height:103px"><small>Field</small>9B</div>
     <div class="field" style="left:338px;top:322px;width:245px;height:103px"><small>Field</small>9C</div>
     <div class="walk" style="left:599px;top:63px;width:59px;height:387px"></div>
@@ -169,6 +173,7 @@
       <div class="lg"><span class="sw fld"></span>Game field</div>
       <div class="lg"><span class="sw p">P</span>Parking</div>
       <div class="lg"><span class="sw lot"></span>Parking lot</div>
+      <div class="lg" style="grid-column:1/-1"><span class="sw camp"></span>Field 9: Combine &amp; Camp, Fri 3:00&ndash;5:30 PM</div>
     </div>
     <div class="info">
       <p class="k">College coach credentials</p>
