@@ -248,11 +248,11 @@ export async function POST(req: Request) {
       .filter((r) => !players.some((p) => sameName(p.name, recName(r))))
       .map((r) => `${recName(r)} (${str(r.f[A.team])})`);
     const knownTeams = new Set(onRoster.map((r) => str(r.f[A.team])));
-    const newTeams = [...scrapedTeams].filter((t) => !knownTeams.has(t));
+    const newTeams = Array.from(scrapedTeams).filter((t) => !knownTeams.has(t));
 
     if (!dry) {
       if (creates.length) await write("POST", creates);
-      if (updates.size) await write("PATCH", [...updates].map(([id, fields]) => ({ id, fields })));
+      if (updates.size) await write("PATCH", Array.from(updates).map(([id, fields]) => ({ id, fields })));
     }
     return NextResponse.json({
       dry,
