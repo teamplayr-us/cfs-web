@@ -36,7 +36,9 @@ export default function Hero() {
                   ? `Combine & Camp · ${combineDay(NEXT_STOP)}`
                   : "Showcase Combine & Camp"}
               </span>
-              {ATHLETE_REG_LIVE ? (
+              {NEXT_STOP.athleteReg?.closed ? (
+                <span className="btn btn-soon">Registration Closed</span>
+              ) : ATHLETE_REG_LIVE ? (
                 <a className="btn btn-red" href={ATHLETE_REG_URL}>
                   Register for {cityShort(NEXT_STOP)}
                 </a>

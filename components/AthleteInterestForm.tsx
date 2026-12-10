@@ -85,11 +85,6 @@ export default function AthleteInterestForm({ events }: Props) {
           <li>
             A confirmation is on its way to {data.email.trim()}.
           </li>
-          <li>
-            Ready now? Registration for the Showcase Combine &amp; Camp in
-            Dallas is open:{" "}
-            <a href="/events/mckinney-tx/register">register here</a>.
-          </li>
         </ul>
         <p className="reg-fineprint">
           Questions? Email{" "}

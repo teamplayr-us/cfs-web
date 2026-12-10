@@ -58,6 +58,7 @@ export default function EventPage({ params }: Props) {
   if (!event) notFound();
 
   const regOpen = Boolean(event.athleteReg?.open);
+  const regClosed = Boolean(event.athleteReg?.closed);
   const registerUrl = `/events/${event.slug}/register`;
   const inviteUrl = `/events/${event.slug}/invite`;
   const mapUrl = venueMapUrl(event);
@@ -102,7 +103,9 @@ export default function EventPage({ params }: Props) {
             <div className="hero-ctas">
               <div className="cta-stack">
                 <span className="cta-kicker">Showcase Combine &amp; Camp</span>
-                {regOpen && ATHLETE_REG_LIVE ? (
+                {regClosed ? (
+                  <span className="btn btn-soon">Registration Closed</span>
+                ) : regOpen && ATHLETE_REG_LIVE ? (
                   <a className="btn btn-red" href={registerUrl}>
                     Register for {cityShort(event)}
                   </a>
@@ -249,7 +252,11 @@ export default function EventPage({ params }: Props) {
                     <dd>{event.details?.divisions ?? "Announcing"}</dd>
                   </div>
                 </dl>
-                {regOpen && ATHLETE_REG_LIVE ? (
+                {regClosed ? (
+                  <span className="btn btn-soon schedule-cta">
+                    Registration Closed
+                  </span>
+                ) : regOpen && ATHLETE_REG_LIVE ? (
                   <a className="btn btn-red schedule-cta" href={registerUrl}>
                     Register for {cityShort(event)}
                   </a>

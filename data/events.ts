@@ -30,6 +30,9 @@ export interface TourEvent {
    * "registration opens soon" page at /events/[slug]/register. */
   athleteReg?: {
     open: boolean;
+    /** Registration has ended for this stop (shows "Registration Closed"
+     * instead of "opens soon"). Set together with open: false. */
+    closed?: boolean;
     /** Price in cents, charged via Stripe Checkout */
     priceCents: number;
     /** The day(s) the Combine & Camp actually runs — often a subset of the
@@ -87,10 +90,12 @@ export const EVENTS: TourEvent[] = [
     venueAddress: "6375 Collin McKinney Parkway, McKinney, TX 75070",
     airtableEventId: "recYOOvpLUVQqCLWj",
     date: "DEC 2026",
-    tag: "Registration Open",
+    tag: "Registration Closed",
     live: true,
     athleteReg: {
-      open: true,
+      // Closed Dec 10, 2026 (founder) — camp is Dec 11
+      open: false,
+      closed: true,
       // $175 standard; TOURNAMENT_DISCOUNT_CODE takes $50 off for athletes
       // on Showcase Tournament teams (validated server-side in /api/checkout)
       priceCents: 17500,

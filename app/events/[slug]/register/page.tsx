@@ -7,6 +7,7 @@ import {
   EVENTS,
   getEvent,
   stopLabel,
+  cityShort,
 } from "@/data/events";
 
 interface Props {
@@ -83,6 +84,18 @@ export default function RegisterPage({ params }: Props) {
               }
               priceCents={event.athleteReg.priceCents}
             />
+          ) : event.athleteReg?.closed ? (
+            <div className="reg-card">
+              <p className="reg-step-kicker">Registration is closed</p>
+              <p className="reg-fineprint">
+                Registration for the Showcase Combine &amp; Camp at College
+                Flag Showcase &ndash; {cityShort(event)} is closed. Questions? Email{" "}
+                <a href="mailto:info@collegeflagshowcase.com">
+                  info@collegeflagshowcase.com
+                </a>
+                .
+              </p>
+            </div>
           ) : (
             <div className="reg-card">
               <p className="reg-step-kicker">Registration opens soon</p>

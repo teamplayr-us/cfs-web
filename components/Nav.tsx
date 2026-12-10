@@ -64,7 +64,9 @@ export default function Nav() {
             }))}
           />
           <a className="nav-cta" href={`/events/${NEXT_STOP.slug}`}>
-            {ATHLETE_REG_LIVE ? `Register · ${cityShort(NEXT_STOP)}` : "Next Event"}
+            {ATHLETE_REG_LIVE && NEXT_STOP.athleteReg?.open
+              ? `Register · ${cityShort(NEXT_STOP)}`
+              : "Next Event"}
           </a>
         </div>
       </div>
