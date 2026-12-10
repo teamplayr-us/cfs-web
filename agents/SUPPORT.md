@@ -30,7 +30,10 @@ page, and OPERATIONS.md when facts change.
      flags — including 1v1s), live in front of college coaches. Every
      athlete receives a **high-quality camp shirt plus gear giveaways from
      our partners** (founder, Oct 15 2026 — don't name partners or itemize
-     gear until confirmed).
+     gear until confirmed). **Safety (founder, Dec 10 2026):** through our
+     partnership with **Gamebreaker**, every Combine & Camp athlete is
+     provided a mouthguard and headgear, and **wearing the
+     provided headgear is required throughout the Combine & Camp**.
   2. **Showcase Tournament** (a.k.a. Travel Team Showcase Tournament) —
      team competition, INVITE-ONLY. 5v5 against a curated field of travel
      programs; college coaches evaluate live from the sideline; every game
