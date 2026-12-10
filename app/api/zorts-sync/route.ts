@@ -249,6 +249,7 @@ export async function POST(req: Request) {
     const changed: string[] = [];
     const held = new Map<string, string[]>(); // new team → athletes waiting for approval
     const hiddenBack: string[] = []; // hidden in the hub but on a Zorts roster again
+    const zortsDuplicates: string[] = []; // listed twice in Zorts
     const queue = (r: Rec, fields: Record<string, unknown>, note: string) => {
       updates.set(r.id, { ...(updates.get(r.id) ?? {}), ...fields });
       changed.push(`${recName(r)}: ${note}`);
@@ -284,6 +285,13 @@ export async function POST(req: Request) {
       p.spots.filter((s) => !okTeam(s.team)).forEach((s) => held.set(s.team, [...(held.get(s.team) ?? []), p.name]));
 
       if (!r) {
+        // Same name on the same team twice in Zorts (a duplicate entry with a
+        // different birthday): the athlete already has her card.
+        const dup = recs.find((x) => matched.has(x.id) && recTeams(x).some((t) => pTeams.includes(t)) && exact(x));
+        if (dup) {
+          zortsDuplicates.push(`${p.name} (${p.spots.map((s) => s.team).join(", ")})`);
+          continue;
+        }
         const was = hiddenRecs.find((x) => recTeams(x).some((t) => pTeams.includes(t)) && similar(recName(x), p.name));
         if (was) {
           hiddenBack.push(`${recName(was)} (${str(was.f[A.team])})`);
@@ -350,6 +358,7 @@ export async function POST(req: Request) {
       notHiddenTooMany: tooMany ? drop.map(label) : [],
       offRosterKeptForCamp: keepCamp,
       hiddenButOnRoster: hiddenBack,
+      zortsDuplicates,
       newTeams: Array.from(new Set(roster.flatMap((p) => p.spots.map((x) => x.team)).filter((t) => !knownTeam(t)))),
       held: Array.from(held).map(([team, names]) => `${team}: ${names.length} athletes`),
     });
