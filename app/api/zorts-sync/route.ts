@@ -268,6 +268,7 @@ export async function POST(req: Request) {
         // Camp-only athlete (no team yet) who is now on a roster.
         r = recs.find((x) => {
           if (matched.has(x.id) || str(x.f[A.team]) || !similar(recName(x), p.name)) return false;
+          if (exact(x)) return true; // same full name: her camp club may be spelled out ("Texas Sports Academy")
           const club = tokens(str(x.f[A.club]));
           return !club.length || p.spots.some((s) => tokens(s.club).some((t) => club.includes(t)));
         });
@@ -311,7 +312,7 @@ export async function POST(req: Request) {
       const own = p.spots.find((s) => key(s.team) === key(team));
       if (own?.jersey && own.jersey !== str(r.f[A.jersey]))
         queue(r, { [A.jersey]: own.jersey }, `jersey ${str(r.f[A.jersey]) || "(none)"} → ${own.jersey}`);
-      if (own && sel(r.f[A.source]) === "Roster" && !sameName(recName(r), p.name))
+      if (own && sel(r.f[A.source]) === "Roster" && !sameName(recName(r), p.name) && !p.name.includes("\uFFFD"))
         queue(r, { [A.name]: p.name, [A.first]: p.first, [A.last]: p.last }, `renamed to ${p.name}`);
     }
 
