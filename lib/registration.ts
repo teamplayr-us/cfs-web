@@ -31,7 +31,7 @@ export const JERSEY_SIZES = [
 /** Sizes that are out of stock: still listed in the dropdown (marked
  * "sold out" and disabled) so families can see the full run, but rejected
  * on submit. Remove a size from here when it's restocked. */
-export const SOLD_OUT_SIZES: readonly string[] = ["Youth L", "Youth XL", "Adult XS"];
+export const SOLD_OUT_SIZES: readonly string[] = ["Youth L", "Youth XL", "Adult XS", "Adult S", "Adult M"];
 
 export interface RegistrationData {
   athleteFirst: string;
