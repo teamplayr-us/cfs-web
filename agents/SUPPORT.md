@@ -34,6 +34,17 @@ page, and OPERATIONS.md when facts change.
      partnership with **Gamebreaker**, every Combine & Camp athlete is
      provided a mouthguard and headgear, and **wearing the
      provided headgear is required throughout the Combine & Camp**.
+     **Dallas camp day (founder, Dec 10 2026):** check-in opens 2:00 at the
+     Field 9 west-side gate, arrive by 2:30; camp shirt + number handed out at
+     check-in and required (bathroom on site to change); bring cleats (turf),
+     water, gloves optional; flags provided; parents watch from assigned
+     bleachers, no gate fee Friday; plays in all weather except lightning.
+     Schedule: 2:00–2:30 check-in & gear pickup presented by Gamebreaker ·
+     2:30–3:00 change + individual warm-up · 3:00–4:10 combine performance
+     testing presented by Universal Speed Rating (athletes see their metrics
+     in the USR app after the event) · 4:10–5:30 individual skills & drills
+     presented by Texas Sports Academy · 5:30–6:00 optional athlete & college
+     coach networking.
   2. **Showcase Tournament** (a.k.a. Travel Team Showcase Tournament) —
      team competition, INVITE-ONLY. 5v5 against a curated field of travel
      programs; college coaches evaluate live from the sideline; every game
