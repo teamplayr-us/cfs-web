@@ -26,6 +26,8 @@ interface Props {
   /** Combine start–end time range, or "TBD" */
   time: string;
   priceCents: number;
+  /** Sizes sold out right now (live inventory); falls back to the static list */
+  soldOut?: string[];
 }
 
 const STEP_TITLES = ["About the Athlete", "Parent / Guardian", "Review & Pay"];
@@ -205,7 +207,7 @@ export default function RegistrationForm(props: Props) {
               >
                 <option value="">Select…</option>
                 {JERSEY_SIZES.map((size) => {
-                  const soldOut = SOLD_OUT_SIZES.includes(size);
+                  const soldOut = (props.soldOut ?? SOLD_OUT_SIZES).includes(size);
                   return (
                     <option key={size} value={size} disabled={soldOut}>
                       {soldOut ? `${size} (sold out)` : size}

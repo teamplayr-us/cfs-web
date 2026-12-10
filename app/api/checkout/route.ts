@@ -7,7 +7,8 @@ import {
   toStripeMetadata,
   validateRegistration,
 } from "@/lib/registration";
-import { countRegistrations } from "@/lib/airtable";
+import { countRegistrations, countRegistrationsBySize } from "@/lib/airtable";
+import { soldOutSizes } from "@/lib/registration";
 
 export const runtime = "nodejs";
 
@@ -43,6 +44,16 @@ export async function POST(req: Request) {
     return NextResponse.json(
       { error: "Some fields need attention.", fields: errors },
       { status: 400 },
+    );
+  }
+
+  // Live shirt inventory: refuse a size whose last spare is already taken.
+  const sizeCounts = await countRegistrationsBySize(event.slug).catch(() => null);
+  if (soldOutSizes(sizeCounts).includes(body.data.jerseySize)) {
+    const msg = `${body.data.jerseySize} is sold out. Pick another size`;
+    return NextResponse.json(
+      { error: msg, fields: { jerseySize: msg } },
+      { status: 409 },
     );
   }
 

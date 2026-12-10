@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import RegistrationForm from "@/components/RegistrationForm";
+import { countRegistrationsBySize } from "@/lib/airtable";
+import { soldOutSizes } from "@/lib/registration";
 import {
   EVENTS,
   getEvent,
@@ -13,6 +15,9 @@ import {
 interface Props {
   params: { slug: string };
 }
+
+// Live shirt inventory: re-render at most once a minute.
+export const revalidate = 60;
 
 export function generateStaticParams() {
   return EVENTS.map((event) => ({ slug: event.slug }));
@@ -36,9 +41,14 @@ export function generateMetadata({ params }: Props): Metadata {
   };
 }
 
-export default function RegisterPage({ params }: Props) {
+export default async function RegisterPage({ params }: Props) {
   const event = getEvent(params.slug);
   if (!event) notFound();
+  const soldOut = soldOutSizes(
+    event.athleteReg?.open
+      ? await countRegistrationsBySize(event.slug).catch(() => null)
+      : null,
+  );
 
   return (
     <>
@@ -83,6 +93,7 @@ export default function RegisterPage({ params }: Props) {
                   : "TBD"
               }
               priceCents={event.athleteReg.priceCents}
+              soldOut={soldOut}
             />
           ) : event.athleteReg?.closed ? (
             <div className="reg-card">

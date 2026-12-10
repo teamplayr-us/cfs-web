@@ -33,6 +33,27 @@ export const JERSEY_SIZES = [
  * on submit. Remove a size from here when it's restocked. */
 export const SOLD_OUT_SIZES: readonly string[] = ["Youth L", "Youth XL", "Adult XS", "Adult S", "Adult M"];
 
+/** Shirts on hand for sizes that still have spares (Dallas, founder Dec 10
+ * 2026: the full vendor order per size). A size sells out automatically
+ * once paid registrations in it reach this number, so a new registration
+ * never forces a resize. None of the resized athletes draw from these. */
+export const SHIRT_STOCK: Readonly<Record<string, number>> = {
+  "Youth S": 3,
+  "Youth M": 6,
+  "Adult L": 5,
+  "Adult XL": 3,
+  "Adult 2XL": 1,
+};
+
+/** Sold-out sizes given paid registration counts per size. */
+export function soldOutSizes(counts: Record<string, number> | null): string[] {
+  const out = new Set(SOLD_OUT_SIZES);
+  if (counts)
+    for (const [size, stock] of Object.entries(SHIRT_STOCK))
+      if ((counts[size] ?? 0) >= stock) out.add(size);
+  return Array.from(out);
+}
+
 export interface RegistrationData {
   athleteFirst: string;
   athleteLast: string;

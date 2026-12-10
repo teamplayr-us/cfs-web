@@ -141,6 +141,34 @@ export async function countRegistrations(
   return count;
 }
 
+/** Active (not refunded/canceled) registrations per jersey size for an
+ * event, or null when Airtable isn't configured. */
+export async function countRegistrationsBySize(
+  eventSlug: string,
+): Promise<Record<string, number> | null> {
+  if (!config()) return null;
+  const counts: Record<string, number> = {};
+  let offset: string | undefined;
+  do {
+    const params = new URLSearchParams({
+      filterByFormula: `AND({Event Slug} = '${eventSlug.replace(/'/g, "\\'")}', NOT(OR({Status} = 'Refunded', {Status} = 'Canceled')))`,
+      pageSize: "100",
+      returnFieldsByFieldId: "true",
+      "fields[]": REG_FIELD.jerseySize,
+    });
+    if (offset) params.set("offset", offset);
+    const page = await listRecords(params);
+    if (!page) return null;
+    for (const r of page.records as unknown as { fields: Record<string, unknown> }[]) {
+      const size = r.fields[REG_FIELD.jerseySize];
+      const name = typeof size === "string" ? size : (size as { name?: string } | undefined)?.name;
+      if (name) counts[name] = (counts[name] ?? 0) + 1;
+    }
+    offset = page.offset;
+  } while (offset);
+  return counts;
+}
+
 /** True if a registration for this Stripe session already exists (webhook
  * retries must not create duplicates). */
 export async function registrationExists(sessionId: string): Promise<boolean> {
