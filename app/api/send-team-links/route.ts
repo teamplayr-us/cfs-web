@@ -44,8 +44,13 @@ interface Coach {
 
 const subject = (c: Coach) =>
   c.teams.length === 1
-    ? `Action needed: Add your athletes' info for ${c.teams[0].team}`
-    : `Action needed: Add your athletes' info for your ${c.teams.length} teams`;
+    ? `College Flag Showcase – Dallas: weekend details and athlete info for ${c.teams[0].team}`
+    : `College Flag Showcase – Dallas: weekend details and athlete info for your ${c.teams.length} teams`;
+
+const H = (t: string) =>
+  `<p style="margin:22px 0 8px;font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#FF2D8E;">${t}</p>`;
+const LI = (items: string[]) =>
+  `<ul style="margin:0 0 14px;padding-left:20px;">${items.map((i) => `<li style="margin:0 0 6px;">${i}</li>`).join("")}</ul>`;
 
 const greeting = (c: Coach) => {
   const last = c.name.trim().split(/\s+/).slice(1).join(" ").replace(/[\s,]+(jr\.?|sr\.?|ii|iii|iv)$/i, "");
@@ -55,13 +60,32 @@ const greeting = (c: Coach) => {
 function emailHtml(c: Coach) {
   const many = c.teams.length > 1;
   return emailLayout(
-    "Your Athletes' Info",
+    "Weekend Details",
     `<p>${greeting(c)}</p>
-     <p>More than 20 college coaches are registered for College Flag Showcase &ndash; Dallas this weekend, and they&rsquo;ll look up your athletes in our College Coach Hub.</p>
-     <p>Please add each athlete&rsquo;s <b>high school, height, GPA and positions</b> so it shows on her card. It takes a few minutes${many ? " per team" : ""}, and everything saves as you go. Please finish by <b>Thursday, December 10</b>.</p>
+     <p>Here are the details for College Flag Showcase &ndash; Dallas this weekend, plus one thing we need from you before Saturday.</p>
+     ${H("Add your athletes&rsquo; info")}
+     <p>More than 20 college coaches are registered and will look up your athletes in our College Coach Hub. Please add each athlete&rsquo;s <b>high school, height, GPA and positions</b> so it shows on her card. It takes a few minutes${many ? " per team" : ""}, and everything saves as you go. Please finish by <b>Thursday night, December 10</b>.</p>
      ${many ? `<p style="margin-bottom:0;">You&rsquo;re listed as a coach for ${c.teams.length} teams. Each has its own link:</p>` : ""}
      ${c.teams.map((t) => emailButton(t.link, `Add ${t.team} Info`)).join("")}
      <p style="font-size:13px;color:#5C5A5E;">${many ? "These links are" : "This link is"} private to your team&rsquo;s coaches. Leave anything you don&rsquo;t know blank. GPA: unweighted, if you know it.</p>
+     ${H("Games")}
+     ${LI([
+       "Saturday, Dec 12 and Sunday, Dec 13, 8:00 AM&ndash;4:00 PM",
+       "Craig Ranch Sports Complex, 6375 Collin McKinney Parkway, McKinney, TX 75070",
+       "The game schedule will be sent on Thursday, December 10.",
+     ])}
+     ${H("Arrival")}
+     ${LI([
+       "Team check-in opens Saturday at 8:00 AM, next to the main gate.",
+       `Parking is in the main lot off Collin McKinney Parkway. <a href="${SITE}/venue-map-dallas.pdf" style="color:#FF2D8E;font-weight:bold;">Field map</a>`,
+     ])}
+     ${H("Friday")}
+     ${LI([
+       "Showcase Combine &amp; Camp, 3:00&ndash;5:30 PM at Field 9. Families of registered athletes have already received the camp details.",
+       "Coaches Welcome Event, 7:00&ndash;8:30 PM at the Sheraton McKinney Hotel, 1900 Gateway Blvd, McKinney, TX 75070. Club coaches are welcome.",
+     ])}
+     ${H("Questions")}
+     <p>Reply to this email, or call or text 817-938-4280 during the event.</p>
      <p>Thank you,<br>Allen Hamilton<br>College Flag Showcase Series</p>`,
   );
 }
