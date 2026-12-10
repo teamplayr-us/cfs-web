@@ -1,13 +1,20 @@
 // Zorts roster sync for the College Coach Hub (Dallas).
 //
-// scripts/zorts-roster-sync.cjs scrapes the Zorts tournament "Players" list
+// scripts/zorts-roster-sync.cjs scrapes the Zorts tournament roster list
 // (Playwright, organizer login) and POSTs the rows here with
 // ?key=<INVITE_SEND_KEY>. This route keeps "Event Athletes" in step with the
 // girls 12U–18U Showcase rosters:
-//   - roster athletes not in the hub are added (Source "Roster");
+//   - roster athletes not in the hub are added (Source "Roster"), but only
+//     for teams the hub already has: athletes on a team that is new to the
+//     hub are reported, and added only when that team is approved with
+//     ?teams=<Team A>,<Team B> (or ?teams=all);
+//   - an athlete on several teams becomes one card (Team "Club 14U & 16U",
+//     Team Pages lists each team);
 //   - camp-only athletes who now appear on a roster get their team;
 //   - jersey numbers are filled in or corrected from Zorts;
 //   - roster-only athletes whose name was corrected in Zorts are renamed.
+// Hub records carry no birthdays, so matching is by team plus a close name
+// (first names within a letter or two, a shared last name).
 // It never hides or deletes anyone: athletes no longer on a Zorts roster are
 // only reported. ?dry=1 reports without writing.
 
@@ -32,35 +39,38 @@ const A = {
   guardianName: "fldkJXbyum5vqe4p3",
   guardianEmail: "fldIDb3MSNb0eqqvj",
   source: "fld1jTZV6BJls8hP0",
-  dob: "fldSlnvTgKGciZp2x",
   hidden: "fldgFaMgXq1L1PNI7",
   slug: "fldeSLLQTZRnSSdhU",
   teamPages: "fldCEUQm18TJ9p5Zg",
 } as const;
 
-/** One row from the Zorts Players table, as scraped. */
+/** One row from the Zorts roster table, as scraped. */
 interface ZortsRow {
   name: string;
   team: string; // e.g. "KC Heat Red Girl's 16U 5v5"
   grade?: string;
-  dob?: string; // M/D/YYYY
+  dob?: string; // M/D/YYYY (used only to tell athletes apart; never stored)
   jersey?: string;
   position?: string;
   guardianName?: string;
   guardianEmail?: string;
 }
 
-interface Player {
-  name: string;
-  first: string;
-  last: string;
+interface Spot {
   team: string; // "KC Heat Red 16U"
   club: string;
   division: string;
   jersey: string;
+}
+
+/** One athlete, across every Showcase team she is rostered on. */
+interface Person {
+  name: string;
+  first: string;
+  last: string;
+  spots: Spot[];
   position: string;
   gradYear?: number;
-  dob: string; // YYYY-MM-DD
   guardianName: string;
   guardianEmail: string;
 }
@@ -70,63 +80,100 @@ interface Rec {
   f: Record<string, unknown>;
 }
 
+const DIVS = ["12U", "14U", "16U", "18U"];
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const sel = (v: unknown) => (v && typeof v === "object" && "name" in v ? str((v as { name: unknown }).name) : str(v));
+const key = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
 const tokens = (s: string) =>
   s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z ]/g, " ").split(/\s+/).filter(Boolean);
-const overlap = (a: string, b: string) => {
-  const t = new Set(tokens(a));
-  return tokens(b).some((x) => t.has(x));
-};
 const sameName = (a: string, b: string) => tokens(a).join(" ") === tokens(b).join(" ");
-/** Tidy ALL-CAPS words ("SEASTRUNK" → "Seastrunk"). */
+/** Tidy ALL-CAPS or all-lowercase words in a person's name. */
 const tidy = (s: string) =>
-  s.split(/\s+/).map((w) => (w.length > 1 && w === w.toUpperCase() && /[A-Z]/.test(w) ? w[0] + w.slice(1).toLowerCase() : w)).join(" ");
+  s
+    .split(/\s+/)
+    .map((w) => (w.length > 1 && (w === w.toUpperCase() || w === w.toLowerCase()) && /[a-z]/i.test(w) ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w))
+    .join(" ");
 
-function isoDate(d = "") {
-  const m = d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  return m ? `${m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}` : "";
+function lev(a: string, b: string) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+
+/** Same first name (allowing a small spelling difference) and a shared last name. */
+function similar(a: string, b: string) {
+  const [fa, ...la] = tokens(a);
+  const [fb, ...lb] = tokens(b);
+  if (!fa || !fb) return false;
+  const firstOk = fa === fb || (Math.min(fa.length, fb.length) >= 4 && lev(fa, fb) <= 2) || (Math.min(fa.length, fb.length) >= 3 && (fa.startsWith(fb) || fb.startsWith(fa)));
+  return firstOk && la.some((t) => lb.includes(t));
 }
 
 /** Girls 12U–18U rows only (every such team is in the Showcase). */
-function toPlayer(r: ZortsRow): Player | null {
-  const m = str(r.team).match(/^(.*?) Girl's (12U|14U|16U|18U)\b/);
-  const name = tidy(str(r.name));
-  if (!m || !name) return null;
-  const [first, ...rest] = name.split(/\s+/);
-  const grade = parseInt(str(r.grade), 10);
-  return {
-    name,
-    first,
-    last: rest.join(" "),
-    club: m[1].trim(),
-    division: m[2],
-    team: `${m[1].trim()} ${m[2]}`,
-    jersey: str(r.jersey).replace(/^#/, ""),
-    position: str(r.position),
-    gradYear: grade >= 1 && grade <= 12 ? 2027 + 12 - grade : undefined,
-    dob: isoDate(str(r.dob)),
-    guardianName: str(r.guardianName),
-    guardianEmail: str(r.guardianEmail).replace(/\*$/, ""),
-  };
+function parseTeam(raw: string): Omit<Spot, "jersey"> | null {
+  const m = str(raw).match(/^(.*?) Girl's (12U|14U|16U|18U)\b/);
+  if (!m) return null;
+  const division = m[2];
+  // "WTX Lady Havoc 14U Girl's 14U" → club "WTX Lady Havoc"
+  const club = m[1].trim().replace(new RegExp(`\\s+${division}$`, "i"), "").trim();
+  return { club, division, team: `${club} ${division}` };
+}
+
+function people(rows: ZortsRow[]): Person[] {
+  const map = new Map<string, Person>();
+  for (const r of rows) {
+    const t = parseTeam(r.team);
+    const name = tidy(str(r.name));
+    if (!t || !name) continue;
+    const id = `${tokens(name).join(" ")}|${str(r.dob)}`;
+    const grade = parseInt(str(r.grade), 10);
+    const p =
+      map.get(id) ??
+      ({
+        name,
+        first: name.split(/\s+/)[0],
+        last: name.split(/\s+/).slice(1).join(" "),
+        spots: [],
+        position: str(r.position),
+        gradYear: grade >= 1 && grade <= 12 ? 2027 + 12 - grade : undefined,
+        guardianName: str(r.guardianName),
+        guardianEmail: str(r.guardianEmail).replace(/\*$/, ""),
+      } as Person);
+    if (!p.spots.some((s) => key(s.team) === key(t.team))) p.spots.push({ ...t, jersey: str(r.jersey).replace(/^#/, "") });
+    map.set(id, p);
+  }
+  return Array.from(map.values());
+}
+
+/** Every team a hub record belongs to (Team, "Club 14U & 12U", Team Pages). */
+function recTeams(r: Rec): string[] {
+  const out = new Set<string>();
+  const team = str(r.f[A.team]);
+  const m = team.match(/^(.*?) ((?:\d{2}U)(?:\s*&\s*\d{2}U)+)$/);
+  if (m) m[2].split(/\s*&\s*/).forEach((d) => out.add(key(`${m[1]} ${d}`)));
+  else if (team) out.add(key(team));
+  str(r.f[A.teamPages]).split(",").map((t) => key(t)).filter(Boolean).forEach((t) => out.add(t));
+  return Array.from(out);
 }
 
 function authorized(req: Request): NextResponse | null {
-  const key = process.env.INVITE_SEND_KEY;
-  if (!key) return NextResponse.json({ error: "INVITE_SEND_KEY isn't set" }, { status: 500 });
-  if (new URL(req.url).searchParams.get("key") !== key) return NextResponse.json({ error: "not authorized" }, { status: 403 });
+  const k = process.env.INVITE_SEND_KEY;
+  if (!k) return NextResponse.json({ error: "INVITE_SEND_KEY isn't set" }, { status: 500 });
+  if (new URL(req.url).searchParams.get("key") !== k) return NextResponse.json({ error: "not authorized" }, { status: 403 });
   return null;
 }
 
 function cfg() {
-  const key = process.env.AIRTABLE_API_KEY;
+  const apiKey = process.env.AIRTABLE_API_KEY;
   const baseId = process.env.AIRTABLE_BASE_ID;
-  if (!key || !baseId) throw new Error("Airtable isn't configured");
-  return { key, baseId };
+  if (!apiKey || !baseId) throw new Error("Airtable isn't configured");
+  return { apiKey, baseId };
 }
 
 async function listAthletes(): Promise<Rec[]> {
-  const { key, baseId } = cfg();
+  const { apiKey, baseId } = cfg();
   for (let attempt = 0; attempt < 2; attempt++) {
     const out: Rec[] = [];
     let offset = "";
@@ -135,7 +182,7 @@ async function listAthletes(): Promise<Rec[]> {
       const p = new URLSearchParams({ returnFieldsByFieldId: "true", pageSize: "100", filterByFormula: `{Event Slug} = '${SLUG}'` });
       Object.values(A).forEach((f) => p.append("fields[]", f));
       if (offset) p.set("offset", offset);
-      const res = await fetch(`${API}/${baseId}/${TABLE}?${p}`, { headers: { Authorization: `Bearer ${key}` }, cache: "no-store" });
+      const res = await fetch(`${API}/${baseId}/${TABLE}?${p}`, { headers: { Authorization: `Bearer ${apiKey}` }, cache: "no-store" });
       if (res.status === 422 && offset) {
         stale = true;
         break;
@@ -151,11 +198,11 @@ async function listAthletes(): Promise<Rec[]> {
 }
 
 async function write(method: "POST" | "PATCH", records: { id?: string; fields: Record<string, unknown> }[]) {
-  const { key, baseId } = cfg();
+  const { apiKey, baseId } = cfg();
   for (let i = 0; i < records.length; i += 10) {
     const res = await fetch(`${API}/${baseId}/${TABLE}`, {
       method,
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({ records: records.slice(i, i + 10), typecast: true }),
     });
     if (!res.ok) throw new Error(`Airtable ${method} failed: ${res.status} ${(await res.text()).slice(0, 200)}`);
@@ -165,90 +212,114 @@ async function write(method: "POST" | "PATCH", records: { id?: string; fields: R
 export async function POST(req: Request) {
   const denied = authorized(req);
   if (denied) return denied;
-  const dry = new URL(req.url).searchParams.get("dry") === "1";
+  const url = new URL(req.url);
+  const dry = url.searchParams.get("dry") === "1";
+  const approved = (url.searchParams.get("teams") ?? "").split(",").map(key).filter(Boolean);
   try {
     const body = (await req.json()) as { rows?: ZortsRow[] };
-    const players = (body.rows ?? []).map(toPlayer).filter((p): p is Player => !!p);
+    const roster = people(body.rows ?? []);
     const recs = (await listAthletes()).filter((r) => r.f[A.hidden] !== true);
     const onRoster = recs.filter((r) => str(r.f[A.team]));
 
     // A short or failed scrape must never look like everyone left.
-    if (players.length < Math.max(50, onRoster.length * 0.8))
-      return NextResponse.json({ error: `scrape looks incomplete: ${players.length} girls rows vs ${onRoster.length} roster athletes; nothing written` }, { status: 409 });
+    if (roster.length < Math.max(50, onRoster.length * 0.8))
+      return NextResponse.json({ error: `scrape looks incomplete: ${roster.length} athletes vs ${onRoster.length} on hub rosters; nothing written` }, { status: 409 });
+
+    const display = new Map<string, string>(); // normalized team → hub spelling
+    onRoster.forEach((r) => {
+      const t = str(r.f[A.team]);
+      if (!t.includes("&")) display.set(key(t), t);
+      recTeams(r).forEach((k) => display.has(k) || display.set(k, k));
+    });
+    const knownTeam = (t: string) => display.has(key(t));
+    const okTeam = (t: string) => knownTeam(t) || approved.includes("all") || approved.includes(key(t));
+    const teamName = (t: string) => (display.get(key(t)) && display.get(key(t)) !== key(t) ? display.get(key(t))! : t);
 
     const recName = (r: Rec) => str(r.f[A.name]);
-    const twins = (p: Player) => players.filter((q) => q !== p && q.dob && q.dob === p.dob && overlap(q.last, p.last)).length > 0;
-
-    const matchedIds = new Set<string>();
+    const matched = new Set<string>();
     const creates: { fields: Record<string, unknown> }[] = [];
     const updates = new Map<string, Record<string, unknown>>();
     const created: string[] = [];
     const changed: string[] = [];
+    const held = new Map<string, string[]>(); // new team → athletes waiting for approval
     const queue = (r: Rec, fields: Record<string, unknown>, note: string) => {
       updates.set(r.id, { ...(updates.get(r.id) ?? {}), ...fields });
       changed.push(`${recName(r)}: ${note}`);
     };
+    const teamFields = (spots: Spot[], club: string) => {
+      const names = spots.map((s) => teamName(s.team));
+      const one = spots.length === 1;
+      const sameClub = spots.every((s) => key(s.club) === key(spots[0].club));
+      return {
+        [A.team]: one ? names[0] : sameClub ? `${spots[0].club} ${spots.map((s) => s.division).join(" & ")}` : names.join(" & "),
+        [A.teamPages]: one ? "" : names.join(", "),
+        [A.division]: spots[0].division,
+        [A.club]: club,
+      };
+    };
 
-    for (const p of players) {
-      // 1) same team, same name  2) same birthday and a shared name
-      // (first name too when the roster has same-birthday siblings).
-      let r = recs.find((x) => str(x.f[A.team]) === p.team && sameName(recName(x), p.name));
-      let byDob = false;
-      if (!r && p.dob) {
-        r = recs.find(
-          (x) =>
-            str(x.f[A.dob]) === p.dob &&
-            (twins(p) ? overlap(recName(x), p.first) && overlap(recName(x), p.last) : overlap(recName(x), p.name)),
-        );
-        byDob = !!r;
-      }
+    for (const p of roster) {
+      const pTeams = p.spots.map((s) => key(s.team));
+      const exact = (r: Rec) => sameName(recName(r), p.name);
+      let r =
+        recs.find((x) => !matched.has(x.id) && recTeams(x).some((t) => pTeams.includes(t)) && exact(x)) ??
+        recs.find((x) => !matched.has(x.id) && recTeams(x).some((t) => pTeams.includes(t)) && similar(recName(x), p.name));
       if (!r) {
+        // Camp-only athlete (no team yet) who is now on a roster.
+        r = recs.find((x) => {
+          if (matched.has(x.id) || str(x.f[A.team]) || !similar(recName(x), p.name)) return false;
+          const club = tokens(str(x.f[A.club]));
+          return !club.length || p.spots.some((s) => tokens(s.club).some((t) => club.includes(t)));
+        });
+      }
+      const spots = p.spots.filter((s) => okTeam(s.team));
+      p.spots.filter((s) => !okTeam(s.team)).forEach((s) => held.set(s.team, [...(held.get(s.team) ?? []), p.name]));
+
+      if (!r) {
+        if (!spots.length) continue; // only on teams new to the hub: held for approval
         const fields: Record<string, unknown> = {
           [A.name]: p.name,
           [A.first]: p.first,
           [A.last]: p.last,
-          [A.team]: p.team,
-          [A.division]: p.division,
-          [A.club]: p.club,
+          ...teamFields(spots, spots[0].club),
           [A.slug]: SLUG,
           [A.source]: "Roster",
         };
-        if (p.jersey) fields[A.jersey] = p.jersey;
+        if (!fields[A.teamPages]) delete fields[A.teamPages];
+        if (spots.length === 1 && spots[0].jersey) fields[A.jersey] = spots[0].jersey;
         if (p.gradYear) fields[A.gradYear] = p.gradYear;
         if (p.position) fields[A.positions] = p.position;
-        if (p.dob) fields[A.dob] = p.dob;
         if (p.guardianEmail) {
           fields[A.guardianEmail] = p.guardianEmail;
           fields[A.guardianName] = p.guardianName;
         }
         creates.push({ fields });
-        created.push(`${p.name} (${p.team}${p.jersey ? ` #${p.jersey}` : ""})`);
+        created.push(`${p.name} (${spots.map((s) => teamName(s.team) + (s.jersey ? ` #${s.jersey}` : "")).join(", ")})`);
         continue;
       }
-      matchedIds.add(r.id);
+      matched.add(r.id);
       const team = str(r.f[A.team]);
       if (!team) {
-        // Camp-only athlete who is now on a tournament roster.
-        const fields: Record<string, unknown> = { [A.team]: p.team, [A.division]: p.division, [A.club]: p.club, [A.source]: "Roster + Camp" };
-        if (p.jersey) fields[A.jersey] = p.jersey;
-        queue(r, fields, `added to ${p.team}${p.jersey ? ` #${p.jersey}` : ""}`);
+        if (!spots.length) continue;
+        const fields: Record<string, unknown> = { ...teamFields(spots, str(r.f[A.club]) || spots[0].club), [A.source]: "Roster + Camp" };
+        if (!fields[A.teamPages]) delete fields[A.teamPages];
+        if (spots.length === 1 && spots[0].jersey) fields[A.jersey] = spots[0].jersey;
+        queue(r, fields, `added to ${spots.map((s) => teamName(s.team)).join(", ")}`);
         continue;
       }
-      if (team !== p.team) continue; // multi-team athlete: only her own team's row updates her
-      if (p.jersey && p.jersey !== str(r.f[A.jersey]))
-        queue(r, { [A.jersey]: p.jersey }, `jersey ${str(r.f[A.jersey]) || "(none)"} → ${p.jersey}`);
-      if (byDob && sel(r.f[A.source]) === "Roster" && !sameName(recName(r), p.name))
+      // Jersey only for single-team cards, from that team's row.
+      const own = p.spots.find((s) => key(s.team) === key(team));
+      if (own?.jersey && own.jersey !== str(r.f[A.jersey]))
+        queue(r, { [A.jersey]: own.jersey }, `jersey ${str(r.f[A.jersey]) || "(none)"} → ${own.jersey}`);
+      if (own && sel(r.f[A.source]) === "Roster" && !sameName(recName(r), p.name))
         queue(r, { [A.name]: p.name, [A.first]: p.first, [A.last]: p.last }, `renamed to ${p.name}`);
     }
 
-    // Report (never hide) roster athletes no longer on their Zorts team.
-    const scrapedTeams = new Set(players.map((p) => p.team));
+    // Report (never hide) hub athletes no longer on their Zorts team.
+    const scraped = new Set(roster.flatMap((p) => p.spots.map((s) => key(s.team))));
     const missing = onRoster
-      .filter((r) => !matchedIds.has(r.id) && scrapedTeams.has(str(r.f[A.team])) && sel(r.f[A.source]) !== "Camp")
-      .filter((r) => !players.some((p) => sameName(p.name, recName(r))))
+      .filter((r) => !matched.has(r.id) && sel(r.f[A.source]) !== "Camp" && recTeams(r).some((t) => scraped.has(t)))
       .map((r) => `${recName(r)} (${str(r.f[A.team])})`);
-    const knownTeams = new Set(onRoster.map((r) => str(r.f[A.team])));
-    const newTeams = Array.from(scrapedTeams).filter((t) => !knownTeams.has(t));
 
     if (!dry) {
       if (creates.length) await write("POST", creates);
@@ -256,11 +327,11 @@ export async function POST(req: Request) {
     }
     return NextResponse.json({
       dry,
-      girlsRows: players.length,
+      athletes: roster.length,
       created,
       changed,
       missing,
-      newTeams,
+      newTeams: Array.from(held).map(([team, names]) => `${team}: ${names.length} athletes (not added until approved)`),
     });
   } catch (err) {
     return NextResponse.json({ error: (err as Error).message }, { status: 500 });

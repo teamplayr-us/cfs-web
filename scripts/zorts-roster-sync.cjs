@@ -57,9 +57,13 @@ function toRow(r) {
     await p.getByRole("link", { name: "Roster", exact: true }).first().click();
     await p.waitForLoadState("networkidle");
     await p.waitForTimeout(1500);
-    await p.getByRole("link", { name: /^Players$/ }).first().click();
-    await p.waitForLoadState("networkidle");
-    await p.waitForTimeout(2000);
+    // The Roster tab opens on the athlete list; older layouts had a Players link.
+    const players = p.getByRole("link", { name: /^Players$/ }).first();
+    if (await players.count()) {
+      await players.click();
+      await p.waitForLoadState("networkidle");
+      await p.waitForTimeout(2000);
+    }
 
     const base = p.url().split("?")[0];
     const raw = [];
