@@ -15,8 +15,11 @@
 //   - roster-only athletes whose name was corrected in Zorts are renamed.
 // Hub records carry no birthdays, so matching is by team plus a close name
 // (first names within a letter or two, a shared last name).
-// It never hides or deletes anyone: athletes no longer on a Zorts roster are
-// only reported. ?dry=1 reports without writing.
+// Athletes no longer on their Zorts team are hidden from the hub, except
+// anyone registered for the Combine & Camp (founder, Dec 10 2026), who stays
+// on. More than 10 drops in one run are only reported (likely a bad scrape).
+// Hidden athletes who reappear on a roster are reported, not re-created.
+// Nothing is ever deleted. ?dry=1 reports without writing.
 
 import { NextResponse } from "next/server";
 
@@ -40,6 +43,7 @@ const A = {
   guardianEmail: "fldIDb3MSNb0eqqvj",
   source: "fld1jTZV6BJls8hP0",
   hidden: "fldgFaMgXq1L1PNI7",
+  camp: "fldKqy92A1FlP0MGv",
   slug: "fldeSLLQTZRnSSdhU",
   teamPages: "fldCEUQm18TJ9p5Zg",
 } as const;
@@ -218,7 +222,9 @@ export async function POST(req: Request) {
   try {
     const body = (await req.json()) as { rows?: ZortsRow[] };
     const roster = people(body.rows ?? []);
-    const recs = (await listAthletes()).filter((r) => r.f[A.hidden] !== true);
+    const all = await listAthletes();
+    const recs = all.filter((r) => r.f[A.hidden] !== true);
+    const hiddenRecs = all.filter((r) => r.f[A.hidden] === true);
     const onRoster = recs.filter((r) => str(r.f[A.team]));
 
     // A short or failed scrape must never look like everyone left.
@@ -242,6 +248,7 @@ export async function POST(req: Request) {
     const created: string[] = [];
     const changed: string[] = [];
     const held = new Map<string, string[]>(); // new team → athletes waiting for approval
+    const hiddenBack: string[] = []; // hidden in the hub but on a Zorts roster again
     const queue = (r: Rec, fields: Record<string, unknown>, note: string) => {
       updates.set(r.id, { ...(updates.get(r.id) ?? {}), ...fields });
       changed.push(`${recName(r)}: ${note}`);
@@ -277,6 +284,11 @@ export async function POST(req: Request) {
       p.spots.filter((s) => !okTeam(s.team)).forEach((s) => held.set(s.team, [...(held.get(s.team) ?? []), p.name]));
 
       if (!r) {
+        const was = hiddenRecs.find((x) => recTeams(x).some((t) => pTeams.includes(t)) && similar(recName(x), p.name));
+        if (was) {
+          hiddenBack.push(`${recName(was)} (${str(was.f[A.team])})`);
+          continue;
+        }
         if (!spots.length) continue; // only on teams new to the hub: held for approval
         const fields: Record<string, unknown> = {
           [A.name]: p.name,
@@ -318,9 +330,12 @@ export async function POST(req: Request) {
 
     // Report (never hide) hub athletes no longer on their Zorts team.
     const scraped = new Set(roster.flatMap((p) => p.spots.map((s) => key(s.team))));
-    const missing = onRoster
-      .filter((r) => !matched.has(r.id) && sel(r.f[A.source]) !== "Camp" && recTeams(r).some((t) => scraped.has(t)))
-      .map((r) => `${recName(r)} (${str(r.f[A.team])})`);
+    const gone = onRoster.filter((r) => !matched.has(r.id) && sel(r.f[A.source]) !== "Camp" && recTeams(r).some((t) => scraped.has(t)));
+    const label = (r: Rec) => `${recName(r)} (${str(r.f[A.team])})`;
+    const keepCamp = gone.filter((r) => r.f[A.camp] === true).map(label);
+    const drop = gone.filter((r) => r.f[A.camp] !== true);
+    const tooMany = drop.length > 10;
+    if (!tooMany) drop.forEach((r) => updates.set(r.id, { ...(updates.get(r.id) ?? {}), [A.hidden]: true }));
 
     if (!dry) {
       if (creates.length) await write("POST", creates);
@@ -331,7 +346,10 @@ export async function POST(req: Request) {
       athletes: roster.length,
       created,
       changed,
-      missing,
+      hidden: tooMany ? [] : drop.map(label),
+      notHiddenTooMany: tooMany ? drop.map(label) : [],
+      offRosterKeptForCamp: keepCamp,
+      hiddenButOnRoster: hiddenBack,
       newTeams: Array.from(held).map(([team, names]) => `${team}: ${names.length} athletes (not added until approved)`),
     });
   } catch (err) {
