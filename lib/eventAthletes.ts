@@ -110,23 +110,34 @@ async function listAll(
   revalidate?: number,
 ): Promise<Rec[]> {
   const { key, baseId } = cfg();
-  const out: Rec[] = [];
-  let offset: string | undefined;
-  do {
-    const p = new URLSearchParams(params);
-    p.set("returnFieldsByFieldId", "true");
-    p.set("pageSize", "100");
-    if (offset) p.set("offset", offset);
-    const res = await fetch(`${API}/${baseId}/${table}?${p}`, {
-      headers: { Authorization: `Bearer ${key}` },
-      ...(revalidate ? { next: { revalidate } } : { cache: "no-store" as const }),
-    });
-    if (!res.ok) throw new Error(`Airtable ${table}: ${res.status}`);
-    const page = (await res.json()) as { records: Rec[]; offset?: string };
-    out.push(...page.records);
-    offset = page.offset;
-  } while (offset);
-  return out;
+  // Airtable answers 422 when a page's offset has gone stale: records were
+  // edited mid-listing, or page 1 came from Next's data cache with an old
+  // offset. Start the whole listing over, uncached, once.
+  for (let attempt = 0; ; attempt++) {
+    const cached = attempt === 0 && revalidate;
+    const out: Rec[] = [];
+    let offset: string | undefined;
+    let stale = false;
+    do {
+      const p = new URLSearchParams(params);
+      p.set("returnFieldsByFieldId", "true");
+      p.set("pageSize", "100");
+      if (offset) p.set("offset", offset);
+      const res = await fetch(`${API}/${baseId}/${table}?${p}`, {
+        headers: { Authorization: `Bearer ${key}` },
+        ...(cached ? { next: { revalidate } } : { cache: "no-store" as const }),
+      });
+      if (res.status === 422 && offset && attempt === 0) {
+        stale = true;
+        break;
+      }
+      if (!res.ok) throw new Error(`Airtable ${table}: ${res.status}`);
+      const page = (await res.json()) as { records: Rec[]; offset?: string };
+      out.push(...page.records);
+      offset = page.offset;
+    } while (offset);
+    if (!stale) return out;
+  }
 }
 
 const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : undefined);
