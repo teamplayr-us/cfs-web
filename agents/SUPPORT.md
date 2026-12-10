@@ -45,8 +45,9 @@ page, and OPERATIONS.md when facts change.
      in the USR app after the event) · 4:10–5:30 individual skills & drills
      presented by Texas Sports Academy · 5:30–6:00 optional athlete & college
      coach networking.
-     **Dallas Combine & Camp registration is closed** (founder, Dec 10 2026).
-     Late requests: escalate to the founder; don't promise a spot.
+     Dallas Combine & Camp registration was briefly closed and re-opened
+     (founder, Dec 10 2026). Shirt sizes left: Youth S, Youth M, Adult L,
+     Adult XL, Adult 2XL; the rest are sold out.
   2. **Showcase Tournament** (a.k.a. Travel Team Showcase Tournament) —
      team competition, INVITE-ONLY. 5v5 against a curated field of travel
      programs; college coaches evaluate live from the sideline; every game

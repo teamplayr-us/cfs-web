@@ -93,13 +93,12 @@ export const EVENTS: TourEvent[] = [
     venueAddress: "6375 Collin McKinney Parkway, McKinney, TX 75070",
     airtableEventId: "recYOOvpLUVQqCLWj",
     date: "DEC 2026",
-    tag: "Registration Closed",
+    tag: "Registration Open",
     live: true,
     teamInviteClosed: true, // founder, Dec 10 2026
     athleteReg: {
-      // Closed Dec 10, 2026 (founder) — camp is Dec 11
-      open: false,
-      closed: true,
+      // Closed then re-opened Dec 10, 2026 (founder)
+      open: true,
       // $175 standard; TOURNAMENT_DISCOUNT_CODE takes $50 off for athletes
       // on Showcase Tournament teams (validated server-side in /api/checkout)
       priceCents: 17500,
