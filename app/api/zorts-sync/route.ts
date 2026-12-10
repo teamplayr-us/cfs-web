@@ -4,10 +4,8 @@
 // (Playwright, organizer login) and POSTs the rows here with
 // ?key=<INVITE_SEND_KEY>. This route keeps "Event Athletes" in step with the
 // girls 12U–18U Showcase rosters:
-//   - roster athletes not in the hub are added (Source "Roster"), but only
-//     for teams the hub already has: athletes on a team that is new to the
-//     hub are reported, and added only when that team is approved with
-//     ?teams=<Team A>,<Team B> (or ?teams=all);
+//   - roster athletes not in the hub are added (Source "Roster"), including
+//     teams new to the hub (reported in newTeams; ?teams=none holds them);
 //   - an athlete on several teams becomes one card (Team "Club 14U & 16U",
 //     Team Pages lists each team);
 //   - camp-only athletes who now appear on a roster get their team;
@@ -238,7 +236,9 @@ export async function POST(req: Request) {
       recTeams(r).forEach((k) => display.has(k) || display.set(k, k));
     });
     const knownTeam = (t: string) => display.has(key(t));
-    const okTeam = (t: string) => knownTeam(t) || approved.includes("all") || approved.includes(key(t));
+    // Every girls 12U–18U team is in the Showcase (founder, Dec 10 2026), so
+    // new teams are added right away and only reported. ?teams=none holds them.
+    const okTeam = (t: string) => knownTeam(t) || !approved.includes("none");
     const teamName = (t: string) => (display.get(key(t)) && display.get(key(t)) !== key(t) ? display.get(key(t))! : t);
 
     const recName = (r: Rec) => str(r.f[A.name]);
@@ -350,7 +350,8 @@ export async function POST(req: Request) {
       notHiddenTooMany: tooMany ? drop.map(label) : [],
       offRosterKeptForCamp: keepCamp,
       hiddenButOnRoster: hiddenBack,
-      newTeams: Array.from(held).map(([team, names]) => `${team}: ${names.length} athletes (not added until approved)`),
+      newTeams: Array.from(new Set(roster.flatMap((p) => p.spots.map((x) => x.team)).filter((t) => !knownTeam(t)))),
+      held: Array.from(held).map(([team, names]) => `${team}: ${names.length} athletes`),
     });
   } catch (err) {
     return NextResponse.json({ error: (err as Error).message }, { status: 500 });
