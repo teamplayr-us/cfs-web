@@ -121,9 +121,13 @@ export default function EventPage({ params }: Props) {
               </div>
               <div className="cta-stack">
                 <span className="cta-kicker">Showcase Tournament</span>
-                <a className="btn btn-ghost-light" href={inviteUrl}>
-                  Request a Team Invite
-                </a>
+                {event.teamInviteClosed ? (
+                  <span className="btn btn-soon">Registration Closed</span>
+                ) : (
+                  <a className="btn btn-ghost-light" href={inviteUrl}>
+                    Request a Team Invite
+                  </a>
+                )}
               </div>
             </div>
           </div>
@@ -309,9 +313,15 @@ export default function EventPage({ params }: Props) {
                     <dd>{event.details?.regDeadline ?? "Announcing"}</dd>
                   </div>
                 </dl>
-                <a className="btn btn-ghost schedule-cta" href={inviteUrl}>
-                  Request a Team Invite
-                </a>
+                {event.teamInviteClosed ? (
+                  <span className="btn btn-soon schedule-cta">
+                    Registration Closed
+                  </span>
+                ) : (
+                  <a className="btn btn-ghost schedule-cta" href={inviteUrl}>
+                    Request a Team Invite
+                  </a>
+                )}
                 <p className="offer-meta">
                   Registration: <b>Team</b> — Invite Only
                 </p>
@@ -332,6 +342,7 @@ export default function EventPage({ params }: Props) {
       <CompetingPrograms
         slots={orgsForEvent(event.slug)}
         inviteHref={inviteUrl}
+        inviteClosed={event.teamInviteClosed}
       />
       <CommittedColleges slots={collegesForEvent(event.slug)} />
       <TourStops excludeSlug={event.slug} />

@@ -48,12 +48,16 @@ export default function Hero() {
             </div>
             <div className="cta-stack">
               <span className="cta-kicker">Showcase Tournament</span>
-              <a
-                className="btn btn-ghost-light"
-                href={`/events/${NEXT_STOP.slug}/invite`}
-              >
-                Request a Team Invite
-              </a>
+              {NEXT_STOP.teamInviteClosed ? (
+                <span className="btn btn-soon">Registration Closed</span>
+              ) : (
+                <a
+                  className="btn btn-ghost-light"
+                  href={`/events/${NEXT_STOP.slug}/invite`}
+                >
+                  Request a Team Invite
+                </a>
+              )}
             </div>
           </div>
         </div>

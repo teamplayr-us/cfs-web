@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import TeamInviteForm from "@/components/TeamInviteForm";
-import { EVENTS, getEvent, stopLabel } from "@/data/events";
+import { cityShort, EVENTS, getEvent, stopLabel } from "@/data/events";
 
 interface Props {
   params: { slug: string };
@@ -34,6 +34,7 @@ export function generateMetadata({ params }: Props): Metadata {
 export default function TeamInvitePage({ params }: Props) {
   const event = getEvent(params.slug);
   if (!event) notFound();
+  const nextOpen = EVENTS.find((e) => !e.teamInviteClosed);
 
   return (
     <>
@@ -52,13 +53,38 @@ export default function TeamInvitePage({ params }: Props) {
             </p>
           </div>
 
+          {event.teamInviteClosed ? (
+            <div className="reg-card">
+              <p className="reg-step-kicker">Registration is closed</p>
+              <p className="reg-fineprint">
+                Team invite requests for the Showcase Tournament at College
+                Flag Showcase &ndash; {cityShort(event)} are closed.
+                {nextOpen && (
+                  <>
+                    {" "}
+                    To request an invite for a future event,{" "}
+                    <a href={`/events/${nextOpen.slug}/invite`}>
+                      start here
+                    </a>
+                    .
+                  </>
+                )}{" "}
+                Questions? Email{" "}
+                <a href="mailto:info@collegeflagshowcase.com">
+                  info@collegeflagshowcase.com
+                </a>
+                .
+              </p>
+            </div>
+          ) : (
           <TeamInviteForm
-            events={EVENTS.map((e) => ({
+            events={EVENTS.filter((e) => !e.teamInviteClosed).map((e) => ({
               slug: e.slug,
               label: `${stopLabel(e)} — ${e.city}`,
             }))}
             defaultEventSlug={event.slug}
           />
+          )}
         </div>
       </section>
       <Footer />

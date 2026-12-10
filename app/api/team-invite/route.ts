@@ -38,6 +38,16 @@ export async function POST(req: Request) {
     );
   }
 
+  // Drop events whose team invites have closed (e.g. Dallas, Dec 10 2026).
+  const openEvents = data.events.filter((slug) => !getEvent(slug)?.teamInviteClosed);
+  if (!openEvents.length) {
+    return NextResponse.json(
+      { error: "Team invite requests for that event are closed." },
+      { status: 400 },
+    );
+  }
+  data = { ...data, events: openEvents };
+
   const clip = (s: string, n = 500) => s.trim().slice(0, n);
   const eventLabels = data.events
     .map((slug) => {

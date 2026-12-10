@@ -18,6 +18,9 @@ export interface TourEvent {
   tag: string;
   /** Renders the tag in the live (red) style when true */
   live?: boolean;
+  /** Showcase Tournament team invite requests have closed for this stop
+   * (buttons read "Registration Closed"; the invite page and API refuse it). */
+  teamInviteClosed?: boolean;
   /** PRIVATE Zorts registration URL for this stop's Showcase Tournament.
    * The tournament is invite-only: this link is sent directly to approved
    * teams and is never rendered on the public site. */
@@ -92,6 +95,7 @@ export const EVENTS: TourEvent[] = [
     date: "DEC 2026",
     tag: "Registration Closed",
     live: true,
+    teamInviteClosed: true, // founder, Dec 10 2026
     athleteReg: {
       // Closed Dec 10, 2026 (founder) — camp is Dec 11
       open: false,

@@ -4,9 +4,11 @@ interface Props {
   slots: OrgSlot[];
   /** Where "Request a Team Invite" points, e.g. /events/mckinney-tx/invite */
   inviteHref: string;
+  /** Team invite requests have closed for this event */
+  inviteClosed?: boolean;
 }
 
-export default function CompetingPrograms({ slots, inviteHref }: Props) {
+export default function CompetingPrograms({ slots, inviteHref, inviteClosed }: Props) {
   return (
     <section className="colleges section" id="programs">
       <div className="wrap">
@@ -55,15 +57,17 @@ export default function CompetingPrograms({ slots, inviteHref }: Props) {
           ))}
         </div>
 
-        <div className="colleges-note">
-          <p>
-            Think your program belongs on this board? The Showcase Tournament
-            is invite-only — tell us about your team.
-          </p>
-          <a className="btn btn-ghost-light" href={inviteHref}>
-            Request a Team Invite
-          </a>
-        </div>
+        {!inviteClosed && (
+          <div className="colleges-note">
+            <p>
+              Think your program belongs on this board? The Showcase Tournament
+              is invite-only — tell us about your team.
+            </p>
+            <a className="btn btn-ghost-light" href={inviteHref}>
+              Request a Team Invite
+            </a>
+          </div>
+        )}
       </div>
     </section>
   );
