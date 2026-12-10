@@ -114,8 +114,13 @@ function authorized(req: Request): NextResponse | null {
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
+/** ?only=Team A,Team B limits a send to those teams (used for test sends).
+ * Without it, "Test Team …" rows are always skipped. */
+const onlyTeams = (req: Request) =>
+  (new URL(req.url).searchParams.get("only") ?? "").split(",").map((t) => t.trim()).filter(Boolean);
+
 /** Teams with coach emails, not yet sent. Also returns teams missing emails. */
-async function pendingTeams(): Promise<{ ready: Team[]; noEmail: string[] }> {
+async function pendingTeams(only: string[] = []): Promise<{ ready: Team[]; noEmail: string[] }> {
   const key = process.env.AIRTABLE_API_KEY;
   const baseId = process.env.AIRTABLE_BASE_ID;
   if (!key || !baseId) throw new Error("Airtable isn't configured in Vercel.");
@@ -132,6 +137,7 @@ async function pendingTeams(): Promise<{ ready: Team[]; noEmail: string[] }> {
     const team = str(r.fields[L.team]);
     const token = str(r.fields[L.token]);
     if (!team || !token || r.fields[L.sentAt]) continue;
+    if (only.length ? !only.includes(team) : /^test team/i.test(team)) continue;
     const emails = str(r.fields[L.emails]).split(/[,;\s]+/).filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
     if (!emails.length) {
       noEmail.push(team);
@@ -162,7 +168,7 @@ export async function GET(req: Request) {
   const denied = authorized(req);
   if (denied) return denied;
   try {
-    const { ready, noEmail } = await pendingTeams();
+    const { ready, noEmail } = await pendingTeams(onlyTeams(req));
     const missing = noEmail.length
       ? `<p style="color:#FF2D8E;">No coach email yet (add one in Airtable "Team Links" to include): ${noEmail.map(escapeHtml).join(", ")}</p>`
       : "";
@@ -205,7 +211,7 @@ export async function POST(req: Request) {
   const baseId = process.env.AIRTABLE_BASE_ID;
   if (!mailKey) return page("Not Configured", `<p>MAILERSEND_API_TOKEN isn't set in Vercel.</p>`, 500);
   try {
-    const { ready } = await pendingTeams();
+    const { ready } = await pendingTeams(onlyTeams(req));
     if (!ready.length) return page("All Caught Up", `<p style="color:#C9C4C9;">Nothing left to send.</p>`);
     const coaches = byCoach(ready);
     const sent: Coach[] = [];
