@@ -44,8 +44,8 @@ interface Coach {
 
 const subject = (c: Coach) =>
   c.teams.length === 1
-    ? `Action needed: Add your athletes' info for ${c.teams[0].team} – College Flag Showcase – Dallas`
-    : `Action needed: Add your athletes' info for your ${c.teams.length} teams – College Flag Showcase – Dallas`;
+    ? `Action needed: Help your ${c.teams[0].team} athletes get seen by college coaches – College Flag Showcase – Dallas`
+    : `Action needed: Help your athletes get seen by college coaches – College Flag Showcase – Dallas`;
 
 const H = (t: string) =>
   `<p style="margin:22px 0 8px;font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#FF2D8E;">${t}</p>`;
@@ -60,11 +60,14 @@ const greeting = (c: Coach) => {
 function emailHtml(c: Coach) {
   const many = c.teams.length > 1;
   return emailLayout(
-    "Weekend Details",
+    "Help Your Athletes Get Seen",
     `<p>${greeting(c)}</p>
-     <p>Here are the details for College Flag Showcase &ndash; Dallas this weekend, plus one thing we need from you before Saturday.</p>
-     ${H("Add your athletes&rsquo; info")}
-     <p>More than 20 college coaches are registered and will look up your athletes in our College Coach Hub. Please add each athlete&rsquo;s <b>high school, height, GPA and positions</b> so it shows on her card. It takes a few minutes${many ? " per team" : ""}, and everything saves as you go. Please finish by <b>Thursday night, December 10</b>.</p>
+     <p>More than 20 college coaches are registered for College Flag Showcase &ndash; Dallas this weekend. This is your opportunity to help your athletes get seen.</p>
+     <p>College coaches use our College Coach Hub to look up every athlete at the event. Each athlete has her own card, and coaches can save athletes and request contact with families. The more complete her card, the easier she is to find and evaluate.</p>
+     ${H("1. Check your Zorts roster")}
+     <p>Your athletes are added to the hub automatically from your team&rsquo;s Zorts roster. Please make sure it&rsquo;s up to date: every athlete listed, names spelled correctly, and <b>jersey numbers filled in</b>. Jersey numbers are how college coaches match the athlete on the field to her card.</p>
+     ${H("2. Add your athletes&rsquo; details")}
+     <p>Use your team&rsquo;s private link to add each athlete&rsquo;s <b>high school, GPA, positions and height</b>. We share this with college coaches on her card. It takes a few minutes${many ? " per team" : ""}, and everything saves as you go. Please finish by <b>Thursday night, December 10</b>.</p>
      ${many ? `<p style="margin-bottom:0;">You&rsquo;re listed as a coach for ${c.teams.length} teams. Each has its own link:</p>` : ""}
      ${c.teams.map((t) => emailButton(t.link, `Add ${t.team} Info`)).join("")}
      <p style="font-size:13px;color:#5C5A5E;">${many ? "These links are" : "This link is"} private to your team&rsquo;s coaches. Leave anything you don&rsquo;t know blank. GPA: unweighted, if you know it.</p>
