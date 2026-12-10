@@ -44,8 +44,8 @@ interface Coach {
 
 const subject = (c: Coach) =>
   c.teams.length === 1
-    ? `College Flag Showcase – Dallas: weekend details and athlete info for ${c.teams[0].team}`
-    : `College Flag Showcase – Dallas: weekend details and athlete info for your ${c.teams.length} teams`;
+    ? `Action needed: Add your athletes' info for ${c.teams[0].team} – College Flag Showcase – Dallas`
+    : `Action needed: Add your athletes' info for your ${c.teams.length} teams – College Flag Showcase – Dallas`;
 
 const H = (t: string) =>
   `<p style="margin:22px 0 8px;font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#FF2D8E;">${t}</p>`;
