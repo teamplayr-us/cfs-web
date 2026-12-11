@@ -12,7 +12,10 @@ export default function Footer() {
           Questions?{" "}
           <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
         </div>
-        <div>© 2026 College Flag Showcase Series</div>
+        <div>
+          © 2026 College Flag Showcase Series ·{" "}
+          <a href="/terms">Terms &amp; Privacy</a>
+        </div>
       </div>
     </footer>
   );

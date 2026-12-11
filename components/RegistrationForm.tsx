@@ -560,6 +560,13 @@ export default function RegistrationForm(props: Props) {
           <p className="reg-fineprint">
             <b>Cancellations:</b> {REFUND_POLICY}
           </p>
+          <p className="reg-fineprint">
+            By registering, you agree to our{" "}
+            <a href="/terms" target="_blank" rel="noopener">
+              Terms &amp; Privacy Policy
+            </a>
+            , including sharing information with our partners.
+          </p>
           {submitError && (
             <p className="reg-err reg-err-block">{submitError}</p>
           )}

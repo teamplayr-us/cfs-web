@@ -288,6 +288,11 @@ nav{background:var(--navy);color:var(--chalk);position:sticky;top:0;z-index:50;b
 .waiver-text p{font-size:14.5px;line-height:1.6;color:var(--steel)}
 .waiver-text p+p{margin-top:8px}
 .waiver-text strong{color:var(--navy)}
+.waiver-text h2{font-family:var(--display);font-weight:800;font-size:24px;text-transform:uppercase;color:var(--navy);margin:0 0 12px}
+.waiver-text h3+p,.waiver-text p+h3,.waiver-text ul+p,.waiver-text p+ul{margin-top:8px}
+.waiver-text p+h3,.waiver-text ul+h3{margin-top:16px}
+.waiver-text ul{padding-left:20px;font-size:14.5px;line-height:1.6;color:var(--steel)}
+.waiver-text li+li{margin-top:4px}
 .waiver-version{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
 .waiver-scroll{max-height:320px;overflow-y:auto;border:1px solid var(--line);padding:16px 18px;background:#FBFAFA}
 .reg-waiver details summary{cursor:pointer;font-weight:600;color:var(--navy)}

@@ -26,6 +26,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     },
     {
+      url: `${BASE}/terms`,
+      changeFrequency: "yearly" as const,
+      priority: 0.2,
+    },
+    {
       url: `${BASE}/about`,
       changeFrequency: "monthly" as const,
       priority: 0.5,

@@ -298,6 +298,12 @@ whose girls 12U–18U teams land in the showcase divisions):
   publicly committed; never itemize them (see §4 College coaches).
 - What "verified" means: measured by trained staff and on the record — not
   self-reported.
+- Terms of service and privacy policy: collegeflagshowcase.com/terms
+  (founder, Dec 11 2026). Registration links to it. It says we may share
+  information with credentialed college coaches, club coaches (guest pool
+  only), our partners (event partners and sponsors), and service providers;
+  medical notes are not shared with coaches. Update/delete requests go to
+  info@collegeflagshowcase.com.
 - If a family asks to opt out of data sharing, or anything
   privacy/data-related beyond the above: **escalate**.
 
