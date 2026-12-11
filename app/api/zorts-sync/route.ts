@@ -199,16 +199,125 @@ async function listAthletes(): Promise<Rec[]> {
   throw new Error("Airtable listing kept failing");
 }
 
-async function write(method: "POST" | "PATCH", records: { id?: string; fields: Record<string, unknown> }[]) {
+async function write(method: "POST" | "PATCH", records: { id?: string; fields: Record<string, unknown> }[], table = TABLE) {
   const { apiKey, baseId } = cfg();
   for (let i = 0; i < records.length; i += 10) {
-    const res = await fetch(`${API}/${baseId}/${TABLE}`, {
+    const res = await fetch(`${API}/${baseId}/${table}`, {
       method,
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({ records: records.slice(i, i + 10), typecast: true }),
     });
     if (!res.ok) throw new Error(`Airtable ${method} failed: ${res.status} ${(await res.text()).slice(0, 200)}`);
   }
+}
+
+// ---- Game schedule ("Tournament Games") ----
+const GAMES = "tblPxsLfDvKpu2Gu4";
+const G = {
+  id: "fldgT7DCEEY25dlr3",
+  slug: "fldKmm4w9R9RpOC5D",
+  start: "fldbJbHvqwN3HIrK4",
+  field: "fldjAldX96Uxsaco5",
+  division: "fld8RSryyZbyN8duU",
+  away: "fldQijnWZZlrUSRHq",
+  home: "fld46BKIAKSRBp9v7",
+  awayTeam: "fld30CNx5dR76WRlk",
+  homeTeam: "flddOcKu5gqKf6Ape",
+  gameNo: "fldIErNI4lW6FOLvp",
+} as const;
+
+/** One game from the Zorts calendar, as scraped. */
+interface ZortsGame {
+  id: string;
+  start: string; // ISO
+  field: string;
+  division: string; // "Girl's 14U 5v5 H - 14u Girls"
+  gameNo?: string;
+  away: string; // display name, or a bracket slot ("Game 2 [Winner]", "5 Seed")
+  home: string;
+  awayTeam?: string; // roster-form team name ("Jr. Stockmen Red Girl's 18U 5v5"), blank for slots
+  homeTeam?: string;
+}
+
+async function listGames(): Promise<Rec[]> {
+  const { apiKey, baseId } = cfg();
+  const out: Rec[] = [];
+  let offset = "";
+  do {
+    const p = new URLSearchParams({ returnFieldsByFieldId: "true", pageSize: "100", filterByFormula: `{Event Slug} = '${SLUG}'` });
+    if (offset) p.set("offset", offset);
+    const res = await fetch(`${API}/${baseId}/${GAMES}?${p}`, { headers: { Authorization: `Bearer ${apiKey}` }, cache: "no-store" });
+    if (!res.ok) throw new Error(`Airtable games read failed: ${res.status}`);
+    const j = (await res.json()) as { records: { id: string; fields: Record<string, unknown> }[]; offset?: string };
+    out.push(...j.records.map((r) => ({ id: r.id, f: r.fields })));
+    offset = j.offset ?? "";
+  } while (offset);
+  return out;
+}
+
+async function removeGames(ids: string[]) {
+  const { apiKey, baseId } = cfg();
+  for (let i = 0; i < ids.length; i += 10) {
+    const p = new URLSearchParams();
+    ids.slice(i, i + 10).forEach((id) => p.append("records[]", id));
+    const res = await fetch(`${API}/${baseId}/${GAMES}?${p}`, { method: "DELETE", headers: { Authorization: `Bearer ${apiKey}` } });
+    if (!res.ok) throw new Error(`Airtable games delete failed: ${res.status}`);
+  }
+}
+
+/** Keep "Tournament Games" equal to the girls 12U–18U games on the Zorts
+ * calendar. Teams are stored as hub team names so the hub can match them. */
+async function syncGames(scraped: ZortsGame[], teamName: (t: string) => string, known: (t: string) => boolean, dry: boolean) {
+  const hubTeam = (raw?: string) => {
+    const t = raw ? parseTeam(raw) : null;
+    return t ? teamName(t.team) : "";
+  };
+  const showcase = scraped.filter((g) => /Girl's (12U|14U|16U|18U)\b/.test(g.division) && g.id && g.start);
+  const existing = await listGames();
+  // A partial scrape must never wipe the schedule.
+  if (showcase.length < existing.length * 0.8)
+    return { error: `schedule scrape looks incomplete: ${showcase.length} games vs ${existing.length} stored; schedule unchanged` };
+  const byId = new Map(existing.map((r) => [str(r.f[G.id]), r]));
+  const creates: { fields: Record<string, unknown> }[] = [];
+  const updates: { id: string; fields: Record<string, unknown> }[] = [];
+  const changed: string[] = [];
+  for (const g of showcase) {
+    const fields: Record<string, unknown> = {
+      [G.id]: g.id,
+      [G.slug]: SLUG,
+      [G.start]: g.start,
+      [G.field]: str(g.field),
+      [G.division]: (g.division.match(/Girl's (\d+U)/) ?? [])[1] ?? str(g.division),
+      [G.away]: str(g.away).replace(/\s+/g, " "),
+      [G.home]: str(g.home).replace(/\s+/g, " "),
+      [G.awayTeam]: hubTeam(g.awayTeam),
+      [G.homeTeam]: hubTeam(g.homeTeam),
+      [G.gameNo]: str(g.gameNo),
+    };
+    const r = byId.get(g.id);
+    if (!r) {
+      creates.push({ fields });
+      continue;
+    }
+    const diff = Object.entries(fields).filter(([k, v]) =>
+      k === G.start ? new Date(str(r.f[k])).getTime() !== new Date(String(v)).getTime() : str(r.f[k]) !== v,
+    );
+    if (diff.length) {
+      updates.push({ id: r.id, fields: Object.fromEntries(diff) });
+      changed.push(`${fields[G.division]} ${fields[G.away]} @ ${fields[G.home]}`);
+    }
+  }
+  const ids = new Set(showcase.map((g) => g.id));
+  const removed = existing.filter((r) => !ids.has(str(r.f[G.id])));
+  if (!dry) {
+    if (creates.length) await write("POST", creates, GAMES);
+    if (updates.length) await write("PATCH", updates, GAMES);
+    if (removed.length) await removeGames(removed.map((r) => r.id));
+  }
+  const notInHub = Array.from(
+    new Set(showcase.flatMap((g) => [g.awayTeam, g.homeTeam]).map((t) => (t ? parseTeam(t)?.team ?? "" : "")).filter((t) => t && !known(t))),
+  );
+  return { games: showcase.length, added: creates.length, updated: changed, removed: removed.length, teamsNotInHub: notInHub };
 }
 
 export async function POST(req: Request) {
@@ -218,7 +327,7 @@ export async function POST(req: Request) {
   const dry = url.searchParams.get("dry") === "1";
   const approved = (url.searchParams.get("teams") ?? "").split(",").map(key).filter(Boolean);
   try {
-    const body = (await req.json()) as { rows?: ZortsRow[] };
+    const body = (await req.json()) as { rows?: ZortsRow[]; games?: ZortsGame[] };
     const roster = people(body.rows ?? []);
     const all = await listAthletes();
     const recs = all.filter((r) => r.f[A.hidden] !== true);
@@ -349,7 +458,16 @@ export async function POST(req: Request) {
       if (creates.length) await write("POST", creates);
       if (updates.size) await write("PATCH", Array.from(updates).map(([id, fields]) => ({ id, fields })));
     }
+    let schedule: unknown = "not sent";
+    if (Array.isArray(body.games) && body.games.length) {
+      try {
+        schedule = await syncGames(body.games, teamName, knownTeam, dry);
+      } catch (e) {
+        schedule = { error: (e as Error).message };
+      }
+    }
     return NextResponse.json({
+      schedule,
       dry,
       athletes: roster.length,
       created,

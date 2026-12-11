@@ -35,7 +35,86 @@ function toRow(r) {
   return { name: r[2], team: r[5], grade, dob: field(r, "DOB:"), jersey, position, guardianName, guardianEmail };
 }
 
-(async () => {
+/** Zorts team names put the team suffix last ("Jr. Stockmen Girl's 18U 5v5
+ * Red"); the roster list puts it before the gender ("Jr. Stockmen Red Girl's
+ * 18U 5v5"). Return the roster form, which /api/zorts-sync knows. */
+function rosterForm(full) {
+  const m = full.replace(/\s+/g, " ").trim().match(/^(.*?) ((?:Girl|Boy)'s \d+U) (\S+)(?: (.+))?$/);
+  if (!m) return full.replace(/\s+/g, " ").trim();
+  return `${m[1]}${m[4] ? ` ${m[4]}` : ""} ${m[2]} ${m[3]}`;
+}
+
+/** Every game on the tournament calendar (the session is already inside the
+ * tournament after the roster scrape). */
+async function scrapeGames(p) {
+  await p.goto("https://www.zortssports.com/calendar/index?all=true", { waitUntil: "networkidle", timeout: 60000 });
+  await p.waitForTimeout(2500);
+  const { teams, rows } = await p.evaluate(() => {
+    const teams = {};
+    for (const s of document.querySelectorAll("select")) {
+      const opts = [...s.options];
+      if (opts.some((o) => /teamId|^\d{5,}$/.test(o.value) && /Girl's|Boy's/.test(o.text)))
+        opts.forEach((o) => /^\d+$/.test(o.value) && (teams[o.value] = o.text.trim()));
+    }
+    const rows = [];
+    let date = "";
+    for (const tr of document.querySelectorAll("table tbody tr")) {
+      if (tr.id === "newer") {
+        date = tr.innerText.replace(/\s+/g, " ").trim();
+        continue;
+      }
+      const td = tr.querySelectorAll("td");
+      const score = tr.querySelector('span[id^="score_"]:not([id^="score_spinner"])');
+      if (td.length < 5 || !score) continue;
+      const links = [...td[0].querySelectorAll('a[href*="teamId="]')].map((a) => ({
+        id: (a.getAttribute("href").match(/teamId=(\d+)/) || [])[1] || "",
+        name: a.innerText.replace(/\s+/g, " ").trim(),
+      }));
+      const text = td[0].innerText.replace(/\s+/g, " ").trim();
+      rows.push({
+        id: score.id.replace("score_", ""),
+        date,
+        time: (score.innerText.match(/\d{1,2}:\d{2}\s*[AP]M/i) || [""])[0],
+        division: td[2].innerText.replace(/\s+/g, " ").trim(),
+        field: td[4].innerText.replace(/\s+/g, " ").trim(),
+        links,
+        text,
+      });
+    }
+    return { teams, rows };
+  });
+  const MONTHS = { december: 12, january: 1, november: 11 };
+  return rows
+    .map((r) => {
+      const d = r.date.match(/([A-Za-z]+) (\d{1,2})/g) || [];
+      const md = (d[d.length - 1] || "").match(/([A-Za-z]+) (\d{1,2})/);
+      const t = r.time.match(/(\d{1,2}):(\d{2})\s*([AP]M)/i);
+      if (!md || !t || !MONTHS[md[1].toLowerCase()]) return null;
+      let h = parseInt(t[1], 10) % 12;
+      if (t[3].toUpperCase() === "PM") h += 12;
+      const month = MONTHS[md[1].toLowerCase()];
+      const pad = (n) => String(n).padStart(2, "0");
+      // Craig Ranch is on Central time (UTC−6 in December).
+      const start = new Date(`2026-${pad(month)}-${pad(md[2])}T${pad(h)}:${t[2]}:00-06:00`).toISOString();
+      const [away, home] = r.links.length === 2 ? r.links : [null, null];
+      const slots = r.text.replace(/^\d+\.\s*/, "").replace(/\s*\*\s*$/, "").split(" @ ");
+      return {
+        id: r.id,
+        start,
+        field: r.field,
+        division: r.division.replace(/\s*-\s*$/, "").trim(),
+        gameNo: (r.text.match(/^(\d+)\./) || [])[1] || "",
+        away: away ? away.name : (slots[0] || "").trim(),
+        home: home ? home.name : (slots[1] || "").trim(),
+        awayTeam: away && teams[away.id] ? rosterForm(teams[away.id]) : "",
+        homeTeam: home && teams[home.id] ? rosterForm(teams[home.id]) : "",
+      };
+    })
+    .filter(Boolean);
+}
+
+module.exports = { scrapeGames, rosterForm };
+if (require.main === module) (async () => {
   const dry = process.argv.includes("--dry");
   const key = process.env.CFS_SEND_KEY;
   if (!key || !process.env.ZORTS_USERNAME || !process.env.ZORTS_PASSWORD) throw new Error("missing ZORTS_USERNAME, ZORTS_PASSWORD or CFS_SEND_KEY");
@@ -79,10 +158,18 @@ function toRow(r) {
     }
     if (!raw.length) throw new Error("no roster rows scraped");
 
+    // Game schedule (all days). A failure here never blocks the roster sync.
+    let games = null;
+    try {
+      games = await scrapeGames(p);
+    } catch (e) {
+      console.error("schedule scrape failed:", e.message);
+    }
+
     const res = await fetch(`${SITE}/api/zorts-sync?key=${encodeURIComponent(key)}${dry ? "&dry=1" : ""}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "User-Agent": "Mozilla/5.0 (cfs-zorts-sync)" },
-      body: JSON.stringify({ rows: raw.map(toRow) }),
+      body: JSON.stringify({ rows: raw.map(toRow), ...(games ? { games } : {}) }),
     });
     const text = await res.text();
     let out;

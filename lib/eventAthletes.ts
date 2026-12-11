@@ -39,6 +39,20 @@ const A = {
   height: "fldJX9wnIt8UaaAGK",
   gpa: "fld3mqnHZas6MpDhF",
   infoSource: "fldN3L9zd7hlKjvNA",
+  teamPages: "fldCEUQm18TJ9p5Zg", // each team of a multi-team card ("Club 14U, Club 16U")
+} as const;
+
+// "Tournament Games": the Zorts game schedule, kept current by /api/zorts-sync.
+const GAMES_TABLE = "tblPxsLfDvKpu2Gu4";
+const G = {
+  start: "fldbJbHvqwN3HIrK4",
+  field: "fldjAldX96Uxsaco5",
+  division: "fld8RSryyZbyN8duU",
+  away: "fldQijnWZZlrUSRHq",
+  home: "fld46BKIAKSRBp9v7",
+  awayTeam: "fld30CNx5dR76WRlk",
+  homeTeam: "flddOcKu5gqKf6Ape",
+  gameNo: "fldIErNI4lW6FOLvp",
 } as const;
 
 /** "Needs review" links are kept for staff but never shown to coaches. */
@@ -46,7 +60,7 @@ const FFF_REVIEW = "Needs review";
 const PUBLIC_FIELDS = [
   A.name, A.team, A.division, A.jersey, A.campNumber, A.gradYear, A.positions,
   A.club, A.hometown, A.fff, A.instagram, A.camp, A.fffMatch, A.fffFilm,
-  A.school, A.height, A.gpa,
+  A.school, A.height, A.gpa, A.teamPages,
 ];
 
 const S = {
@@ -59,6 +73,17 @@ const S = {
   contactAt: "fldWCcRHAN61kIGLg",
   updatedAt: "fld7nyPi1mAmTw7zP",
 } as const;
+
+export interface AthleteGame {
+  /** ISO start time */
+  start: string;
+  field?: string;
+  opponent: string;
+  /** Which of her teams plays, on multi-team cards ("14U") */
+  team?: string;
+  /** A bracket (playoff) game */
+  bracket: boolean;
+}
 
 export interface PublicAthlete {
   id: string;
@@ -86,6 +111,10 @@ export interface PublicAthlete {
   /** Feet and inches, e.g. 5'6" */
   height?: string;
   gpa?: number;
+  /** Her team's scheduled games, in order */
+  games: AthleteGame[];
+  /** Bracket play in her division whose matchups aren't set yet: first start time */
+  bracketFrom?: string;
 }
 
 export interface CoachSave {
@@ -159,7 +188,7 @@ export async function listEventAthletes(slug: string): Promise<PublicAthlete[]> 
     filterByFormula: `AND({Event Slug} = '${q(slug)}', NOT({Hidden}))`,
   });
   for (const f of PUBLIC_FIELDS) params.append("fields[]", f);
-  const recs = await listAll(ATHLETES_TABLE, params, 60);
+  const [recs, games] = await Promise.all([listAll(ATHLETES_TABLE, params, 60), listGames(slug)]);
   const athletes = recs
     .map(({ id, fields: f }): PublicAthlete => ({
       id,
@@ -186,11 +215,79 @@ export async function listEventAthletes(slug: string): Promise<PublicAthlete[]> 
       school: str(f[A.school]),
       height: str(f[A.height]),
       gpa: typeof f[A.gpa] === "number" && (f[A.gpa] as number) > 0 ? (f[A.gpa] as number) : undefined,
+      ...gamesFor(teamKeys(str(f[A.team]), str(f[A.teamPages])), games),
     }))
     .filter((a) => a.name)
     .sort((a, b) => a.name.localeCompare(b.name));
   cache = { at: Date.now(), slug, athletes };
   return athletes;
+}
+
+interface Game {
+  start: string;
+  field?: string;
+  division?: string;
+  away: string;
+  home: string;
+  awayTeam: string;
+  homeTeam: string;
+  bracket: boolean;
+}
+
+const teamKey = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+
+/** Every team a card belongs to: "Club 14U", "Club 14U & 16U", Team Pages. */
+function teamKeys(team?: string, pages?: string): string[] {
+  const out = new Set<string>();
+  const m = team?.match(/^(.*?) ((?:\d{2}U)(?:\s*&\s*\d{2}U)+)$/);
+  if (m) m[2].split(/\s*&\s*/).forEach((d) => out.add(teamKey(`${m[1]} ${d}`)));
+  else if (team) out.add(teamKey(team));
+  (pages ?? "").split(",").map(teamKey).filter(Boolean).forEach((t) => out.add(t));
+  return Array.from(out);
+}
+
+async function listGames(slug: string): Promise<Game[]> {
+  try {
+    const params = new URLSearchParams({ filterByFormula: `{Event Slug} = '${q(slug)}'` });
+    for (const f of Object.values(G)) params.append("fields[]", f);
+    const recs = await listAll(GAMES_TABLE, params, 60);
+    return recs
+      .map(({ fields: f }) => ({
+        start: str(f[G.start]) ?? "",
+        field: str(f[G.field]),
+        division: str(f[G.division]),
+        away: str(f[G.away]) ?? "",
+        home: str(f[G.home]) ?? "",
+        awayTeam: teamKey(str(f[G.awayTeam]) ?? ""),
+        homeTeam: teamKey(str(f[G.homeTeam]) ?? ""),
+        bracket: Boolean(str(f[G.gameNo])),
+      }))
+      .filter((g) => g.start)
+      .sort((a, b) => a.start.localeCompare(b.start));
+  } catch {
+    return []; // the directory still works without the schedule
+  }
+}
+
+function gamesFor(keys: string[], games: Game[]): { games: AthleteGame[]; bracketFrom?: string } {
+  if (!keys.length) return { games: [] };
+  const multi = keys.length > 1;
+  const mine: AthleteGame[] = [];
+  for (const g of games) {
+    const home = keys.includes(g.homeTeam);
+    if (!home && !keys.includes(g.awayTeam)) continue;
+    mine.push({
+      start: g.start,
+      field: g.field,
+      opponent: home ? g.away : g.home,
+      team: multi ? (home ? g.homeTeam : g.awayTeam).match(/(\d{2}U)$/i)?.[1]?.toUpperCase() : undefined,
+      bracket: g.bracket,
+    });
+  }
+  // Bracket games still waiting on seeds/winners in any of her divisions.
+  const divs = keys.map((k) => k.match(/(\d{2}u)$/)?.[1]?.toUpperCase()).filter(Boolean);
+  const open = games.find((g) => g.bracket && !g.awayTeam && !g.homeTeam && divs.includes(g.division?.toUpperCase()));
+  return { games: mine, bracketFrom: open?.start };
 }
 
 /** Server-only: the details needed to notify an athlete's family. */

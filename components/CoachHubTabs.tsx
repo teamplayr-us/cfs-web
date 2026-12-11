@@ -23,6 +23,13 @@ function inches(h?: string): number | null {
   const m = h?.match(/(\d)\s*'\s*(\d{1,2})?/);
   return m ? Number(m[1]) * 12 + Number(m[2] ?? 0) : null;
 }
+/** "Sat 9:00 AM", on venue (Central) time */
+const when = (iso: string) =>
+  new Date(iso).toLocaleString("en-US", { timeZone: "America/Chicago", weekday: "short", hour: "numeric", minute: "2-digit" });
+/** "Game 2 [Winner]" → "Winner of Game 2"; team names pass through. */
+const side = (s: string) => s.replace(/^(Game \d+) \[(Winner|Loser)\]$/i, (_, g, r) => `${r[0].toUpperCase()}${r.slice(1).toLowerCase()} of ${g}`);
+/** Her next game: the first that started less than an hour ago or later. */
+const nextGame = (a: PublicAthlete) => a.games?.find((g) => new Date(g.start).getTime() > Date.now() - 60 * 60_000);
 const num = (v?: string | number | null) => (v === undefined || v === null || v === "" ? null : Number(v));
 /** ascending with blanks last */
 const asc = (a: number | null, b: number | null) => (a === null ? (b === null ? 0 : 1) : b === null ? -1 : a - b);
@@ -175,6 +182,7 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
   const card = (a: PublicAthlete) => {
     const s = save(a.id);
     const isOpen = open === a.id;
+    const next = nextGame(a);
     return (
       <article key={a.id} className={`hub-ath${isOpen ? " open" : ""}`}>
         <div className="hub-ath-row">
@@ -194,6 +202,11 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
               {(a.school || a.height || a.gpa) && (
                 <span className="hub-ath-info">
                   {[a.school, a.height, a.gpa ? `${a.gpa.toFixed(2).replace(/0$/, "")} GPA` : null].filter(Boolean).join(" · ")}
+                </span>
+              )}
+              {next && (
+                <span className="hub-ath-next">
+                  Next game: {[when(next.start), next.field, `vs ${side(next.opponent)}`].filter(Boolean).join(" · ")}
                 </span>
               )}
             </span>
@@ -223,6 +236,28 @@ export default function CoachHubTabs({ schedule }: { schedule: React.ReactNode }
               {a.hometown && <div><dt>Hometown</dt><dd>{a.hometown}</dd></div>}
               {a.camp && <div><dt>Showcase Combine &amp; Camp</dt><dd>Registered</dd></div>}
             </dl>
+            {(a.games?.length > 0 || a.bracketFrom) && (
+              <div className="hub-games">
+                <h4>Games</h4>
+                {a.games?.length > 0 && (
+                  <ul>
+                    {a.games.map((g) => (
+                      <li key={g.start + g.opponent}>
+                        <span className="hub-game-when">{when(g.start)}</span>
+                        <span className="hub-game-vs">
+                          vs {side(g.opponent)}
+                          {(g.team || g.bracket) && <em>{[g.team, g.bracket ? "Bracket" : null].filter(Boolean).join(" · ")}</em>}
+                        </span>
+                        <span className="hub-game-field">{g.field}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {a.bracketFrom && (
+                  <p>Bracket play starts {when(a.bracketFrom)}. Matchups show here once they are set.</p>
+                )}
+              </div>
+            )}
             {(a.fff || a.instagram) && (
               <p className="hub-links">
                 {a.fff && <a href={a.fff} target="_blank" rel="noopener">{a.film ? "Film & profile on Flag Football Finder" : "Flag Football Finder profile"}</a>}
