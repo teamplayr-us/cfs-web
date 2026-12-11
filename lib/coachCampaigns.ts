@@ -99,6 +99,15 @@ export const CAMPAIGNS = {
     sentAtName: "Schedule Email Sent At",
     hubLinkUntil: "2026-12-14T06:00:00Z", // Sunday night, Central
   },
+  hubDayOf: {
+    label: "Day-Of Hub Link Email",
+    templateUrl:
+      "https://www.collegeflagshowcase.com/email-templates/coach-hub-dayof-dallas.html",
+    subject: "Your College Coach Hub link – College Flag Showcase – Dallas",
+    sentAtField: "fld2Wm6bLFfn5dpog",
+    sentAtName: "Day-Of Hub Email Sent At",
+    hubLinkUntil: "2026-12-14T06:00:00Z", // Sunday night, Central
+  },
 } satisfies Record<string, CoachCampaign>;
 
 const FROM = { email: CONTACT_EMAIL, name: "College Flag Showcase Series" };
