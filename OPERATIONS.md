@@ -190,6 +190,7 @@ too — make sure they ignore events that aren't theirs.
 | Waiver text | `lib/waiver.ts` — full waiver, published at `/waiver` and shown in the form; bump `WAIVER_VERSION` on any edit (stored per registration). Attorney review recommended |
 | Refund policy copy | `lib/policy.ts` (form, success page, confirmation email) |
 | Age eligibility | `AGE_CUTOFF` / `MAX_AGE` in `lib/registration.ts` (18 or younger on Aug 1, 2026) |
+| Coach hub rosters + game schedule | Nothing to edit by hand: `scripts/zorts-roster-sync.cjs` scrapes the Zorts roster and calendar (all weeks) and posts to `/api/zorts-sync`, which updates **Event Athletes** and **Tournament Games** (girls 12U–18U). Each hub card shows her team's games and next game; bracket games appear once Zorts fills in the teams. Run it after any Zorts schedule change |
 
 ## 8. Environment variables (Vercel → Settings → Environment Variables)
 
