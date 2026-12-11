@@ -48,6 +48,9 @@ export function verifyHubToken(token: string | undefined): string | null {
 }
 
 export const hubLinkToken = (email: string) => sign(email, LINK_TTL_MS);
+/** A sign-in link token that works until `until` (campaign emails). */
+export const hubLinkTokenUntil = (email: string, until: Date) =>
+  sign(email, Math.max(0, until.getTime() - Date.now()));
 export const hubSessionToken = (email: string) =>
   sign(email, HUB_SESSION_TTL_MS);
 

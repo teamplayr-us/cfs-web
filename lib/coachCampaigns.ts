@@ -15,6 +15,7 @@
 import { NextResponse } from "next/server";
 import { escapeHtml } from "@/lib/email";
 import { CONTACT_EMAIL } from "@/data/links";
+import { hubLinkTokenUntil } from "@/lib/coachHub";
 
 const API = "https://api.airtable.com/v0";
 const COACH_TABLE = "tblCZuBfVMjkEo5c5";
@@ -53,6 +54,14 @@ export interface CoachCampaign {
   sentAtName: string;
   /** Fill the template's {{RSVP}} placeholder for coaches without an RSVP */
   rsvpNudge?: boolean;
+  /** Fill {{HUB}} with the coach's personal hub sign-in link, valid until this date */
+  hubLinkUntil?: string;
+}
+
+/** Personal College Coach Hub sign-in link (falls back to the sign-in page). */
+function hubLink(email: string, until: string): string {
+  const t = hubLinkTokenUntil(email, new Date(until));
+  return t ? `${SITE}/api/coaches/session?t=${encodeURIComponent(t)}` : `${SITE}/colleges/hub`;
 }
 
 export const CAMPAIGNS = {
@@ -80,6 +89,15 @@ export const CAMPAIGNS = {
     sentAtField: "fldHkCt5BL3rGp4jl",
     sentAtName: "Prep Email Sent At",
     rsvpNudge: true,
+  },
+  schedule: {
+    label: "Hub Schedule Email",
+    templateUrl:
+      "https://www.collegeflagshowcase.com/email-templates/coach-schedule-dallas.html",
+    subject: "Athlete game schedules are now in the College Coach Hub – College Flag Showcase – Dallas",
+    sentAtField: "fldmjHLgKbxjkOF2u",
+    sentAtName: "Schedule Email Sent At",
+    hubLinkUntil: "2026-12-14T06:00:00Z", // Sunday night, Central
   },
 } satisfies Record<string, CoachCampaign>;
 
@@ -255,7 +273,8 @@ async function POST(req: Request) {
           subject: SUBJECT,
           html: html
             .split("{{GREETING}}").join(escapeHtml(co.greeting))
-            .split("{{RSVP}}").join(c.rsvpNudge ? rsvpBlock(co) : ""),
+            .split("{{RSVP}}").join(c.rsvpNudge ? rsvpBlock(co) : "")
+            .split("{{HUB}}").join(c.hubLinkUntil ? escapeHtml(hubLink(co.email, c.hubLinkUntil)) : `${SITE}/colleges/hub`),
         }),
       });
       if (!res.ok) {
