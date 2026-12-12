@@ -66,7 +66,8 @@ async function scrapeGames(p) {
     const rows = [];
     let date = "";
     for (const tr of document.querySelectorAll("table tbody tr")) {
-      if (tr.id === "newer") {
+      // Date rows: id "newer" for upcoming days, "older" once a day has started.
+      if (tr.id === "newer" || tr.id === "older" || (!tr.querySelector('span[id^="score_"]') && /^(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, [A-Z][a-z]+ \d{1,2}$/.test(tr.innerText.replace(/\s+/g, " ").trim()))) {
         date = tr.innerText.replace(/\s+/g, " ").trim();
         continue;
       }
