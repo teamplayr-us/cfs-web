@@ -48,7 +48,14 @@ function rosterForm(full) {
  * tournament after the roster scrape). */
 async function scrapeGames(p) {
   await p.goto("https://www.zortssports.com/calendar/index?all=true", { waitUntil: "networkidle", timeout: 60000 });
-  await p.waitForTimeout(2500);
+  // Wait until the game list stops growing (Zorts renders it in pieces).
+  let last = -1;
+  for (let i = 0; i < 10; i++) {
+    await p.waitForTimeout(1500);
+    const n = await p.$$eval('span[id^="score_"]', (els) => els.length);
+    if (n > 0 && n === last) break;
+    last = n;
+  }
   const { teams, rows } = await p.evaluate(() => {
     const teams = {};
     for (const s of document.querySelectorAll("select")) {
@@ -89,13 +96,16 @@ async function scrapeGames(p) {
       const d = r.date.match(/([A-Za-z]+) (\d{1,2})/g) || [];
       const md = (d[d.length - 1] || "").match(/([A-Za-z]+) (\d{1,2})/);
       const t = r.time.match(/(\d{1,2}):(\d{2})\s*([AP]M)/i);
-      if (!md || !t || !MONTHS[md[1].toLowerCase()]) return null;
-      let h = parseInt(t[1], 10) % 12;
-      if (t[3].toUpperCase() === "PM") h += 12;
-      const month = MONTHS[md[1].toLowerCase()];
+      if (!md || !MONTHS[md[1].toLowerCase()]) return null;
       const pad = (n) => String(n).padStart(2, "0");
-      // Craig Ranch is on Central time (UTC−6 in December).
-      const start = new Date(`2026-${pad(month)}-${pad(md[2])}T${pad(h)}:${t[2]}:00-06:00`).toISOString();
+      let start = null; // a scored game shows its score instead of its time
+      if (t) {
+        let h = parseInt(t[1], 10) % 12;
+        if (t[3].toUpperCase() === "PM") h += 12;
+        const month = MONTHS[md[1].toLowerCase()];
+        // Craig Ranch is on Central time (UTC−6 in December).
+        start = new Date(`2026-${pad(month)}-${pad(md[2])}T${pad(h)}:${t[2]}:00-06:00`).toISOString();
+      }
       const [away, home] = r.links.length === 2 ? r.links : [null, null];
       const slots = r.text.replace(/^\d+\.\s*/, "").replace(/\s*\*\s*$/, "").split(" @ ");
       return {

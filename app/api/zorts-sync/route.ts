@@ -229,7 +229,7 @@ const G = {
 /** One game from the Zorts calendar, as scraped. */
 interface ZortsGame {
   id: string;
-  start: string; // ISO
+  start: string | null; // ISO; null once the game shows a score
   field: string;
   division: string; // "Girl's 14U 5v5 H - 14u Girls"
   gameNo?: string;
@@ -272,7 +272,7 @@ async function syncGames(scraped: ZortsGame[], teamName: (t: string) => string, 
     const t = raw ? parseTeam(raw) : null;
     return t ? teamName(t.team) : "";
   };
-  const showcase = scraped.filter((g) => /Girl's (12U|14U|16U|18U)\b/.test(g.division) && g.id && g.start);
+  const showcase = scraped.filter((g) => /Girl's (12U|14U|16U|18U)\b/.test(g.division) && g.id);
   const existing = await listGames();
   // A partial scrape must never wipe the schedule.
   if (showcase.length < existing.length * 0.8)
@@ -295,8 +295,9 @@ async function syncGames(scraped: ZortsGame[], teamName: (t: string) => string, 
       [G.gameNo]: str(g.gameNo),
     };
     const r = byId.get(g.id);
+    if (!g.start) delete fields[G.start]; // scored game: keep the stored start
     if (!r) {
-      creates.push({ fields });
+      if (g.start) creates.push({ fields });
       continue;
     }
     const diff = Object.entries(fields).filter(([k, v]) =>
