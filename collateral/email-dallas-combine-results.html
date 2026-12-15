@@ -13,8 +13,11 @@
   Subject:   Your Dallas combine results are posted
   Preheader: (built in below)
   Sender:    College Flag Showcase Series <info@collegeflagshowcase.com>
-  Merge tags: {$name} = guardian first name, {$athlete_first_name} = custom
-  field (siblings combined, e.g. "Bella and Jimena"), {$unsubscribe}, {$url}.
+  Merge fields: cfs_greeting = "Hi <guardian first name>" from the camp
+  registration, or "Hi there" when the registration's guardian name matched the
+  athlete's (kept separate from the shared iFlag "name" field, which holds
+  stale/placeholder values for some contacts); athlete_first_name = custom
+  field (siblings combined, e.g. "Bella and Jimena"); plus unsubscribe and url.
   Import list: MailerLite-Dallas-Camp-Families.csv (kept out of git — PII).
 -->
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Archivo:wght@400;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet" />
@@ -51,7 +54,7 @@
   <tr><td class="px" style="background:#0A0A0B;padding:22px 40px 36px;">
     <p style="margin:0 0 12px;font-family:'JetBrains Mono','Courier New',monospace;font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#FF8DC1;">College Flag Showcase &ndash; Dallas &middot; Dec 11, 2026</p>
     <h1 class="h1" style="margin:0;font-family:'Big Shoulders Display',Impact,'Arial Narrow Bold',Arial,sans-serif;font-weight:800;font-size:52px;line-height:50px;text-transform:uppercase;color:#FFFFFF;">Combine Results <span style="color:#FF2D8E;">Are Posted.</span></h1>
-    <p style="margin:18px 0 0;font-family:Archivo,Arial,Helvetica,sans-serif;font-size:16px;line-height:25px;color:#FFFFFF;font-weight:bold;">Hi {$name},</p>
+    <p style="margin:18px 0 0;font-family:Archivo,Arial,Helvetica,sans-serif;font-size:16px;line-height:25px;color:#FFFFFF;font-weight:bold;">{$cfs_greeting},</p>
     <p style="margin:8px 0 0;font-family:Archivo,Arial,Helvetica,sans-serif;font-size:16px;line-height:25px;color:#C9C4C9;">Thank you for bringing {$athlete_first_name} to the Showcase Combine &amp; Camp at <b style="color:#FFFFFF;">College Flag Showcase &ndash; Dallas</b> on Friday, December 11.</p>
   </td></tr>
 
