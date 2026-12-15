@@ -7,6 +7,8 @@ import CompetingPrograms from "@/components/CompetingPrograms";
 import TourStops from "@/components/TourStops";
 import InterestCTA from "@/components/InterestCTA";
 import Footer from "@/components/Footer";
+import PhotoGallery from "@/components/PhotoGallery";
+import { photosFor } from "@/data/photos";
 import {
   ATHLETE_REG_LIVE,
   cityShort,
@@ -62,6 +64,7 @@ export default function EventPage({ params }: Props) {
   const registerUrl = `/events/${event.slug}/register`;
   const inviteUrl = `/events/${event.slug}/invite`;
   const mapUrl = venueMapUrl(event);
+  const photos = photosFor(event.slug);
   const combineWhen =
     event.athleteReg?.combineDate ?? event.details?.dates ?? event.date;
   const combineTime =
@@ -337,6 +340,26 @@ export default function EventPage({ params }: Props) {
           </div>
         </div>
       </section>
+
+      {photos.length > 0 && (
+        <>
+          <hr className="yard" data-yd="IN PHOTOS — 25 YD" />
+          <section className="section" id="photos">
+            <div className="wrap">
+              <div className="section-head">
+                <span className="eyebrow">
+                  College Flag Showcase – {cityShort(event)}
+                </span>
+                <h2>{cityShort(event)} in Photos</h2>
+                <p>
+                  The Showcase Combine &amp; Camp at {event.venue}, {combineWhen}.
+                </p>
+              </div>
+              <PhotoGallery photos={photos} />
+            </div>
+          </section>
+        </>
+      )}
 
       {event.airtableEventId && <GuestPoolSection city={event.city} />}
       <CompetingPrograms

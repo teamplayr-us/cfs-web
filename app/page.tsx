@@ -1,6 +1,7 @@
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
 import PathwayProof from "@/components/PathwayProof";
+import FromTheField from "@/components/FromTheField";
 import CoreOffering from "@/components/CoreOffering";
 import WhyDifferent from "@/components/WhyDifferent";
 import TourStops from "@/components/TourStops";
@@ -16,6 +17,7 @@ export default function Home() {
       <Nav />
       <Hero />
       <PathwayProof />
+      <FromTheField />
       <CoreOffering />
       <WhyDifferent />
       <TourStops />
