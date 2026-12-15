@@ -31,8 +31,8 @@ const GENERAL: QA[] = [
     a: "While we understand the college game is 7v7, our competition is 5v5 — that currently aligns with the most common youth travel competition formats and roster structures.",
   },
   {
-    q: "Where and when is the first event?",
-    a: "Dallas — December 11–13, 2026, at Craig Ranch Sports Complex in McKinney. The Showcase Combine & Camp is Friday, December 11, from 3:00 to 5:30 PM at Craig Ranch, with college coaches live on site; the tournament runs Saturday–Sunday. Registration closes November 22.",
+    q: "Where and when was the first event?",
+    a: "Dallas — December 11–13, 2026, at Craig Ranch Sports Complex in McKinney. The Showcase Combine & Camp ran Friday, December 11, with college coaches on site, and the tournament ran Saturday–Sunday. Upcoming events are announcing soon — get notified at collegeflagshowcase.com/interest.",
   },
   {
     q: "Is college flag football actually real?",

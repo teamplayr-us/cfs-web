@@ -5,7 +5,7 @@ export default function NextStopCard() {
   return (
     <aside className="stop-card" aria-label="Next event">
       <div className="stop-card-top">
-        <span>Next Event</span>
+        <span>{NEXT_STOP.completed ? "Latest Event" : "Next Event"}</span>
         <span>{stopLabel(NEXT_STOP)}</span>
       </div>
       <div className="stop-card-body">
@@ -22,7 +22,12 @@ export default function NextStopCard() {
               <dt>Divisions</dt>
               <dd>{NEXT_STOP.details.divisions}</dd>
             </div>
-            {NEXT_STOP.athleteReg ? (
+            {NEXT_STOP.completed ? (
+              <div className="stop-cell" style={{ gridColumn: "1 / -1" }}>
+                <dt>Status</dt>
+                <dd>{NEXT_STOP.tag}</dd>
+              </div>
+            ) : NEXT_STOP.athleteReg ? (
               <>
                 <div className="stop-cell">
                   <dt>Athlete Entry</dt>
@@ -54,8 +59,11 @@ export default function NextStopCard() {
             )}
           </dl>
         )}
-        <a className="btn btn-red" href={`/events/${NEXT_STOP.slug}`}>
-          Event Details
+        <a
+          className="btn btn-red"
+          href={`/events/${NEXT_STOP.slug}${NEXT_STOP.completed ? "#photos" : ""}`}
+        >
+          {NEXT_STOP.completed ? "See the Photos" : "Event Details"}
         </a>
       </div>
     </aside>

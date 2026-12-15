@@ -18,6 +18,10 @@ export interface TourEvent {
   tag: string;
   /** Renders the tag in the live (red) style when true */
   live?: boolean;
+  /** The event has happened. Registration buttons become "Event Completed",
+   * the event drops out of sign-up forms (coach credentials, guest pool,
+   * interest), and the home page points people to the next event list. */
+  completed?: boolean;
   /** Showcase Tournament team invite requests have closed for this stop
    * (buttons read "Registration Closed"; the invite page and API refuse it). */
   teamInviteClosed?: boolean;
@@ -93,12 +97,14 @@ export const EVENTS: TourEvent[] = [
     venueAddress: "6375 Collin McKinney Parkway, McKinney, TX 75070",
     airtableEventId: "recYOOvpLUVQqCLWj",
     date: "DEC 2026",
-    tag: "Registration Open",
-    live: true,
+    // Completed Dec 13, 2026 (founder, Dec 15 2026)
+    tag: "Completed",
+    completed: true,
     teamInviteClosed: true, // founder, Dec 10 2026
     athleteReg: {
-      // Closed then re-opened Dec 10, 2026 (founder)
-      open: true,
+      // Closed then re-opened Dec 10, 2026; closed for good after the event
+      open: false,
+      closed: true,
       // $175 standard; TOURNAMENT_DISCOUNT_CODE takes $50 off for athletes
       // on Showcase Tournament teams (validated server-side in /api/checkout)
       priceCents: 17500,

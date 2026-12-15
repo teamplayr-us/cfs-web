@@ -35,7 +35,7 @@ export default function CoachRegisterPage() {
           </div>
 
           <CoachRegistrationForm
-            events={EVENTS.map((e) => ({
+            events={EVENTS.filter((e) => !e.completed).map((e) => ({
               slug: e.slug,
               label: `${stopLabel(e)} — ${e.city}`,
             }))}

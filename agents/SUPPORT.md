@@ -46,7 +46,8 @@ page, and OPERATIONS.md when facts change.
      presented by Texas Sports Academy · 5:30–6:00 optional athlete & college
      coach networking.
      Dallas Combine & Camp registration was briefly closed and re-opened
-     (founder, Dec 10 2026). Shirt sizes left: Youth S, Youth M, Adult L,
+     (founder, Dec 10 2026); the event is now completed and registration is
+     closed (founder, Dec 15 2026). Shirt sizes left: Youth S, Youth M, Adult L,
      Adult XL, Adult 2XL; the rest are sold out.
   2. **Showcase Tournament** (a.k.a. Travel Team Showcase Tournament) —
      team competition, INVITE-ONLY. 5v5 against a curated field of travel
@@ -82,7 +83,7 @@ page, and OPERATIONS.md when facts change.
 
 | # | City | Date | Status |
 |---|------|------|--------|
-| 01 | Dallas, TX — Craig Ranch Sports Complex, McKinney | **Dec 11–13, 2026** | First event; athlete registration **open** (§4) |
+| 01 | Dallas, TX — Craig Ranch Sports Complex, McKinney | **Dec 11–13, 2026** | **Completed** (founder, Dec 15 2026). Registration closed; photos at collegeflagshowcase.com/events/mckinney-tx#photos. Point anyone asking about upcoming events to collegeflagshowcase.com/interest |
 | 02 | Charlotte, NC | Jan 2027 | Venue announcing |
 | 03 | Phoenix, AZ | Feb 2027 | Venue announcing |
 | 04 | Seattle, WA | Apr 2027 | Venue announcing |

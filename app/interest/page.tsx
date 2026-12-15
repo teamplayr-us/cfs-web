@@ -35,7 +35,7 @@ export default function InterestPage() {
           </div>
 
           <AthleteInterestForm
-            events={EVENTS.map((e) => ({ slug: e.slug, label: e.city }))}
+            events={EVENTS.filter((e) => !e.completed).map((e) => ({ slug: e.slug, label: e.city }))}
           />
         </div>
       </section>

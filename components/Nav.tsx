@@ -63,11 +63,17 @@ export default function Nav() {
               city,
             }))}
           />
-          <a className="nav-cta" href={`/events/${NEXT_STOP.slug}`}>
-            {ATHLETE_REG_LIVE && NEXT_STOP.athleteReg?.open
-              ? `Register · ${cityShort(NEXT_STOP)}`
-              : "Next Event"}
-          </a>
+          {NEXT_STOP.completed ? (
+            <a className="nav-cta" href="/interest">
+              Get Notified
+            </a>
+          ) : (
+            <a className="nav-cta" href={`/events/${NEXT_STOP.slug}`}>
+              {ATHLETE_REG_LIVE && NEXT_STOP.athleteReg?.open
+                ? `Register · ${cityShort(NEXT_STOP)}`
+                : "Next Event"}
+            </a>
+          )}
         </div>
       </div>
     </nav>

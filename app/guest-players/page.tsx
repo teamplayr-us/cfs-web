@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 // Events whose Showcase Tournament is taking guest players.
-const POOL_EVENTS = EVENTS.filter((e) => e.airtableEventId);
+const POOL_EVENTS = EVENTS.filter((e) => e.airtableEventId && !e.completed);
 
 export default function GuestPlayersPage() {
   const events = POOL_EVENTS.map((e) => ({
@@ -141,7 +141,14 @@ export default function GuestPlayersPage() {
             <h2>Add Your Athlete.</h2>
             <p>A parent or legal guardian completes this form.</p>
           </div>
-          <GuestPlayerForm events={events} />
+          {events.length > 0 ? (
+            <GuestPlayerForm events={events} />
+          ) : (
+            <p className="reg-fineprint">
+              The guest player pool opens when the next event is announced.{" "}
+              <a href="/interest">Get notified</a> to hear first.
+            </p>
+          )}
         </div>
       </section>
       <Footer />

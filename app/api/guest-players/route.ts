@@ -48,7 +48,7 @@ export async function POST(req: Request) {
 
   const event = d.eventSlug ? getEvent(d.eventSlug) : undefined;
   const errors = validateGuestPlayer(d);
-  if (!event?.airtableEventId) errors.eventSlug = "Select an event";
+  if (!event?.airtableEventId || event.completed) errors.eventSlug = "Select an event";
   if (Object.keys(errors).length > 0) {
     return NextResponse.json(
       { error: "Some fields need attention.", fields: errors },
