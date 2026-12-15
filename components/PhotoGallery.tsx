@@ -3,8 +3,16 @@ import type { EventPhoto } from "@/data/photos";
 
 /** Photo grid: portrait shots fill one cell, landscape shots span two.
  *  Each photo links to the full-size file. */
-export default function PhotoGallery({ photos }: { photos: EventPhoto[] }) {
+export default function PhotoGallery({
+  photos,
+  credit,
+}: {
+  photos: EventPhoto[];
+  /** Photographer's Instagram handle, without the @ */
+  credit?: string;
+}) {
   return (
+    <>
     <div className="photo-grid">
       {photos.map((p, i) => {
         const wide = p.width > p.height;
@@ -31,5 +39,18 @@ export default function PhotoGallery({ photos }: { photos: EventPhoto[] }) {
         );
       })}
     </div>
+    {credit && (
+      <p className="photo-credit">
+        Photos by{" "}
+        <a
+          href={`https://www.instagram.com/${credit}/`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          @{credit}
+        </a>
+      </p>
+    )}
+    </>
   );
 }

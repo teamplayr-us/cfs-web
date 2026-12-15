@@ -1,5 +1,5 @@
 import PhotoGallery from "./PhotoGallery";
-import { photosFor } from "@/data/photos";
+import { PHOTO_CREDIT, photosFor } from "@/data/photos";
 import { EVENTS } from "@/data/events";
 
 // Homepage photo band: a few frames from the most recent event, linking to
@@ -31,7 +31,7 @@ export default function FromTheField() {
             {event.athleteReg?.combineDate}.
           </p>
         </div>
-        <PhotoGallery photos={photos} />
+        <PhotoGallery photos={photos} credit={PHOTO_CREDIT[SLUG]} />
         <p className="photo-more">
           <a className="btn btn-ghost" href={`/events/${SLUG}#photos`}>
             See the Dallas Photos

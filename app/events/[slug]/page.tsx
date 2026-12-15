@@ -8,7 +8,7 @@ import TourStops from "@/components/TourStops";
 import InterestCTA from "@/components/InterestCTA";
 import Footer from "@/components/Footer";
 import PhotoGallery from "@/components/PhotoGallery";
-import { photosFor } from "@/data/photos";
+import { PHOTO_CREDIT, photosFor } from "@/data/photos";
 import {
   ATHLETE_REG_LIVE,
   cityShort,
@@ -355,7 +355,7 @@ export default function EventPage({ params }: Props) {
                   The Showcase Combine &amp; Camp at {event.venue}, {combineWhen}.
                 </p>
               </div>
-              <PhotoGallery photos={photos} />
+              <PhotoGallery photos={photos} credit={PHOTO_CREDIT[event.slug]} />
             </div>
           </section>
         </>

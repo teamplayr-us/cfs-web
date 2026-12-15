@@ -46,3 +46,8 @@ export const EVENT_PHOTOS: Record<string, EventPhoto[]> = {
 };
 
 export const photosFor = (slug: string): EventPhoto[] => EVENT_PHOTOS[slug] ?? [];
+
+/** Photographer credit per event (Instagram handle, no @). Founder, Dec 15 2026. */
+export const PHOTO_CREDIT: Record<string, string> = {
+  "mckinney-tx": "hmskcontent",
+};
