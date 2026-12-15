@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { EVENTS } from "@/data/events";
+import { albumSlugs } from "@/data/photos";
 
 const BASE = "https://collegeflagshowcase.com";
 
@@ -49,6 +50,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${BASE}/events/${event.slug}`,
       changeFrequency: "weekly" as const,
       priority: 0.8,
+    })),
+    ...albumSlugs().map((slug) => ({
+      url: `${BASE}/events/${slug}/photos`,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
     })),
   ];
 }

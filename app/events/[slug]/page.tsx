@@ -8,7 +8,7 @@ import TourStops from "@/components/TourStops";
 import InterestCTA from "@/components/InterestCTA";
 import Footer from "@/components/Footer";
 import PhotoGallery from "@/components/PhotoGallery";
-import { PHOTO_CREDIT, photosFor } from "@/data/photos";
+import { albumFor, PHOTO_CREDIT, photosFor } from "@/data/photos";
 import {
   ATHLETE_REG_LIVE,
   cityShort,
@@ -66,6 +66,7 @@ export default function EventPage({ params }: Props) {
   const inviteUrl = `/events/${event.slug}/invite`;
   const mapUrl = venueMapUrl(event);
   const photos = photosFor(event.slug);
+  const album = albumFor(event.slug);
   const combineWhen =
     event.athleteReg?.combineDate ?? event.details?.dates ?? event.date;
   const combineTime =
@@ -386,6 +387,13 @@ export default function EventPage({ params }: Props) {
                 </p>
               </div>
               <PhotoGallery photos={photos} credit={PHOTO_CREDIT[event.slug]} />
+              {album && (
+                <div className="photo-actions">
+                  <a className="btn btn-red" href={`/events/${event.slug}/photos`}>
+                    See All {album.photos.length} Photos
+                  </a>
+                </div>
+              )}
             </div>
           </section>
         </>
