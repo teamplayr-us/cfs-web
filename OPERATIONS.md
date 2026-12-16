@@ -317,6 +317,12 @@ stamps **Dallas Hotel Email Sent At** on the Coach Registrations rows.
 Re-open the link any time to catch up new registrants; clear the field to
 re-send to someone.
 
+**Post-event thank-you + photos (Dallas college coaches):**
+`/api/send-coach-photos?key=<INVITE_SEND_KEY>` (template
+`public/email-templates/coach-photos-dallas.html`, stamps **Photos Email Sent
+At**). Links the Friday photo album, USR combine results, and a personal
+College Coach Hub sign-in link valid through Jan 15, 2027.
+
 **WhatsApp group invite (Dallas college coaches):** same mechanism at
 `/api/send-coach-whatsapp?key=<INVITE_SEND_KEY>` (template
 `public/email-templates/coach-whatsapp-dallas.html`, stamps **WhatsApp

@@ -108,6 +108,15 @@ export const CAMPAIGNS = {
     sentAtName: "Day-Of Hub Email Sent At",
     hubLinkUntil: "2026-12-14T06:00:00Z", // Sunday night, Central
   },
+  photos: {
+    label: "Thank-You + Photos Email",
+    templateUrl:
+      "https://www.collegeflagshowcase.com/email-templates/coach-photos-dallas.html",
+    subject: "College Flag Showcase – Dallas: photos, combine results and your Coach Hub",
+    sentAtField: "fldTs4tdU1DbeZk6K",
+    sentAtName: "Photos Email Sent At",
+    hubLinkUntil: "2027-01-16T06:00:00Z", // through Jan 15, Central (template says so)
+  },
 } satisfies Record<string, CoachCampaign>;
 
 const FROM = { email: CONTACT_EMAIL, name: "College Flag Showcase Series" };
@@ -197,9 +206,13 @@ async function pendingCoaches(sentAtField: string): Promise<Coach[]> {
     byEmail.set(lc, {
       email,
       name: `${str(r.fields[F.first])} ${last}`.trim(),
-      // "Brownfield IV" → "Coach Brownfield"
+      // "Brownfield IV" → "Coach Brownfield"; "JONES" → "Coach Jones"
       greeting: last
-        ? `Coach ${last.replace(/[\s,]+(jr\.?|sr\.?|ii|iii|iv|v)$/i, "")},`
+        ? `Coach ${last
+            .replace(/[\s,]+(jr\.?|sr\.?|ii|iii|iv|v)$/i, "")
+            .replace(/^[A-Z][A-Z'-]+$/, (w) =>
+              w.toLowerCase().replace(/(^|['-])[a-z]/g, (m) => m.toUpperCase()),
+            )},`
         : "Dear College Coach,",
       program: str(r.fields[F.program]),
       recordIds: [r.id],
