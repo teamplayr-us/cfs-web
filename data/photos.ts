@@ -56,7 +56,7 @@ export const PHOTO_CREDIT: Record<string, string> = {
 // Every photo from a shoot, shown at /events/<slug>/photos. Full-size files
 // sit beside the curated ones (dallas-NNN.jpg, 1800px); grid thumbnails are
 // pre-sized in thumbs/ (720px) and served as-is, so the album doesn't run
-// 130 images through the image optimizer. Dallas album = Friday's Showcase
+// the whole album through the image optimizer. Dallas album = Friday's Showcase
 // Combine & Camp only (all camp athletes, media release signed). The weekend
 // shoot also covers non-series teams, so tournament photos get added only
 // once the photographer shares the ISI games.
@@ -116,6 +116,7 @@ const DALLAS_FRIDAY: [number, number, number][] = [
     [36, 1440, 1800],
     [37, 1440, 1800],
     [38, 1440, 1800],
+    [131, 1440, 1800], // added Dec 16 (photographer's late add, shown next to its check-in neighbors)
     [39, 1440, 1800],
     [40, 1440, 1800],
     [41, 1440, 1800],
