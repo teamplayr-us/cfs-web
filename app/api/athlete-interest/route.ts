@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getEvent } from "@/data/events";
+import { ATHLETE_REG_LIVE, cityShort, EVENTS, getEvent } from "@/data/events";
 import {
   ATHLETE_INTEREST_FIELD as F,
   createAthleteInterest,
@@ -103,6 +103,13 @@ export async function POST(req: Request) {
     ),
     replyTo: data.email.trim(),
   });
+  // Mention camp registration only while an event actually has it open.
+  const openEvent = ATHLETE_REG_LIVE
+    ? EVENTS.find((e) => e.athleteReg?.open && !e.completed)
+    : undefined;
+  const regLine = openEvent
+    ? `<p>Registration for the Showcase Combine &amp; Camp in ${escapeHtml(cityShort(openEvent))} is open now at <a href="https://www.collegeflagshowcase.com/events/${openEvent.slug}/register">collegeflagshowcase.com/events/${openEvent.slug}/register</a>.</p>`
+    : "";
   await sendEmail({
     to: data.email.trim(),
     bcc: TRAIL_BCC,
@@ -111,7 +118,7 @@ export async function POST(req: Request) {
       "You're on the List",
       `<p>Hi ${escapeHtml(data.contactName.trim().split(/\s+/)[0])},</p>
        <p>Thanks for your interest in the College Flag Showcase Series. We have <b>${escapeHtml(athlete)}</b> on our list, and we&rsquo;ll keep you posted on dates, deadlines, and new events.</p>
-       <p>Registration for the Showcase Combine &amp; Camp in Dallas is open now at <a href="https://www.collegeflagshowcase.com/events/mckinney-tx/register">collegeflagshowcase.com/events/mckinney-tx/register</a>.</p>
+       ${regLine}
        <p>Questions in the meantime? Reply to this email or write us at <a href="mailto:${NOTIFY_EMAIL}">${NOTIFY_EMAIL}</a>.</p>`,
     ),
   });

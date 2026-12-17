@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getEvent, stopLabel } from "@/data/events";
+import { ATHLETE_REG_LIVE, getEvent, stopLabel } from "@/data/events";
 import {
   createGuestPlayer,
   EMPTY_GUEST_PLAYER,
@@ -127,7 +127,7 @@ export async function POST(req: Request) {
       `<p>Hi ${escapeHtml(d.guardianFirst)},</p>
        <p><b>${escapeHtml(athlete)}</b> is now in the guest player pool for the Showcase Tournament at <b>${escapeHtml(eventLabel)}</b>. Club coaches of registered teams can see the profile and may contact you directly about a roster spot.</p>
        <p>Joining is free. A team that selects a guest player may ask the family to contribute toward its tournament registration fee.</p>
-       <p>Want college coaches to evaluate your athlete in skill work and testing too? The Showcase Combine &amp; Camp is open for registration at <a href="https://www.collegeflagshowcase.com/events/${event!.slug}/register">collegeflagshowcase.com</a>.</p>
+       ${ATHLETE_REG_LIVE && event!.athleteReg?.open && !event!.completed ? `<p>Want college coaches to evaluate your athlete in skill work and testing too? The Showcase Combine &amp; Camp is open for registration at <a href="https://www.collegeflagshowcase.com/events/${event!.slug}/register">collegeflagshowcase.com</a>.</p>` : ""}
        <p>To leave the pool or update anything, email <a href="mailto:${NOTIFY_EMAIL}">${NOTIFY_EMAIL}</a>.</p>`,
     ),
   });
