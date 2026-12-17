@@ -19,10 +19,11 @@ export default function DallasSurveyPage() {
             <span className="eyebrow">College Flag Showcase &ndash; Dallas &middot; Dec 11&ndash;13, 2026</span>
             <h1 className="reg-title">Heard From Colleges?</h1>
             <p>
-              Tell us whether your athlete talked with college coaches in
-              Dallas, and whether any have reached out or made an offer since.
-              It takes about a minute. Had more than one athlete in Dallas?
-              Fill it in once for each.
+              We want every showcase to create real connections between
+              athletes and college programs. Tell us whether your athlete
+              talked with college coaches in Dallas, and whether any have
+              reached out or made an offer since. It takes about a minute.
+              Had more than one athlete in Dallas? Fill it in once for each.
             </p>
           </div>
           <AthleteSurveyForm />
