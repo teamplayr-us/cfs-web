@@ -4,10 +4,7 @@ import { useState } from "react";
 import {
   DALLAS_PROGRAMS,
   EMPTY_SURVEY,
-  FUTURE_EVENTS,
   OFFER_OPTIONS,
-  RATINGS,
-  RatingKey,
   SHARE_OPTIONS,
   SurveyData,
   SurveyErrors,
@@ -15,39 +12,7 @@ import {
   validateSurvey,
 } from "@/lib/athleteSurvey";
 
-type ListKey = "tookPartIn" | "programs" | "futureEvents";
-
-function Scale({
-  value,
-  from,
-  to,
-  onChange,
-  name,
-}: {
-  value: number | null | undefined;
-  from: number;
-  to: number;
-  onChange: (n: number) => void;
-  name: string;
-}) {
-  const nums = Array.from({ length: to - from + 1 }, (_, i) => from + i);
-  return (
-    <div className={`survey-scale${to - from > 5 ? " survey-scale-wide" : ""}`} role="radiogroup" aria-label={name}>
-      {nums.map((n) => (
-        <button
-          key={n}
-          type="button"
-          role="radio"
-          aria-checked={value === n}
-          className={value === n ? "on" : ""}
-          onClick={() => onChange(n)}
-        >
-          {n}
-        </button>
-      ))}
-    </div>
-  );
-}
+type ListKey = "tookPartIn" | "programs";
 
 function Choice({
   options,
@@ -86,9 +51,6 @@ export default function AthleteSurveyForm() {
   }
   function toggle(key: ListKey, value: string, on: boolean) {
     set(key, on ? [...data[key], value] : data[key].filter((v) => v !== value));
-  }
-  function rate(key: RatingKey, n: number) {
-    set("ratings", { ...data.ratings, [key]: data.ratings[key] === n ? undefined : n });
   }
 
   async function submit() {
@@ -130,7 +92,7 @@ export default function AthleteSurveyForm() {
         <p className="reg-step-kicker">Thank you</p>
         <ul className="reg-next">
           <li>Your answers for {data.athlete.trim()} are in.</li>
-          <li>Had more than one athlete in Dallas? Fill in the survey once for each.</li>
+          <li>Had more than one athlete in Dallas? Fill it in once for each.</li>
         </ul>
         <p className="reg-fineprint">
           <a href="/survey/dallas" onClick={(e) => { e.preventDefault(); setData(EMPTY_SURVEY); setSubmitting(false); setDone(false); }}>
@@ -180,31 +142,6 @@ export default function AthleteSurveyForm() {
               </label>
             ))}
           </div>
-        </div>
-      </fieldset>
-
-      <p className="reg-step-kicker" style={{ marginTop: 32 }}>The experience</p>
-      <fieldset className="reg-fields">
-        <legend className="reg-legend">The experience</legend>
-        <p className="reg-fineprint" style={{ marginTop: 0 }}>
-          1 = poor, 5 = excellent. Skip anything your athlete didn&apos;t take part in.
-        </p>
-        <div className="survey-q">
-          <span className="reg-sublabel">Overall experience{err("overall")}</span>
-          <Scale name="Overall experience" from={1} to={5} value={data.overall || null} onChange={(n) => set("overall", n)} />
-        </div>
-        {RATINGS.map(({ key, label }) => (
-          <div className="survey-q" key={key}>
-            <span className="reg-sublabel">{label} (optional)</span>
-            <Scale name={label} from={1} to={5} value={data.ratings[key]} onChange={(n) => rate(key, n)} />
-          </div>
-        ))}
-        <div className="survey-q">
-          <span className="reg-sublabel">
-            How likely are you to recommend College Flag Showcase to another athlete?{err("recommend")}
-          </span>
-          <Scale name="Likely to recommend" from={0} to={10} value={data.recommend} onChange={(n) => set("recommend", n)} />
-          <div className="survey-scale-ends"><span>Not at all likely</span><span>Extremely likely</span></div>
         </div>
       </fieldset>
 
@@ -264,32 +201,7 @@ export default function AthleteSurveyForm() {
         )}
       </fieldset>
 
-      <p className="reg-step-kicker" style={{ marginTop: 32 }}>Your feedback</p>
       <fieldset className="reg-fields">
-        <legend className="reg-legend">Your feedback</legend>
-        <label>
-          What was the best part of the weekend? (optional)
-          <textarea rows={3} value={data.bestPart} onChange={(e) => set("bestPart", e.target.value)} />
-        </label>
-        <label>
-          What should we improve? (optional)
-          <textarea rows={3} value={data.improve} onChange={(e) => set("improve", e.target.value)} />
-        </label>
-        <div className="reg-positions">
-          <span className="reg-sublabel">Which upcoming events would your athlete be interested in? (optional)</span>
-          <div className="reg-checks">
-            {FUTURE_EVENTS.map((c) => (
-              <label key={c} className="reg-check">
-                <input
-                  type="checkbox"
-                  checked={data.futureEvents.includes(c)}
-                  onChange={(e) => toggle("futureEvents", c, e.target.checked)}
-                />
-                {c}
-              </label>
-            ))}
-          </div>
-        </div>
         {/* honeypot — hidden from humans, bots fill it */}
         <label className="reg-hp" aria-hidden="true">
           Website

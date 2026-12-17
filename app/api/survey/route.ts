@@ -1,9 +1,8 @@
-// Post-event athlete survey (Dallas) → Airtable "Dallas Athlete Survey".
+// Post-event recruiting check-in (Dallas) → Airtable "Dallas Athlete Survey".
 // Emails the team only when a family reports an offer or a visit/camp invite.
 import { NextResponse } from "next/server";
 import { createSurveyResponse } from "@/lib/airtable";
 import {
-  RATINGS,
   SURVEY_FIELD as F,
   SURVEY_TABLE,
   SurveyData,
@@ -34,18 +33,12 @@ export async function POST(req: Request) {
   }
 
   const clip = (s: string | undefined, n = 200) => (s ?? "").trim().slice(0, n) || undefined;
-  const ratingFields = Object.fromEntries(
-    RATINGS.map(({ key }) => [F[key], data.ratings?.[key] || undefined]),
-  );
 
   try {
     await createSurveyResponse(SURVEY_TABLE, {
       [F.athlete]: clip(data.athlete, 120),
       [F.email]: clip(data.email, 200),
       [F.tookPartIn]: data.tookPartIn,
-      [F.overall]: data.overall,
-      [F.recommend]: data.recommend,
-      ...ratingFields,
       [F.talkedWithCoaches]: data.talkedWithCoaches,
       [F.programs]: data.programs?.length ? data.programs : undefined,
       [F.otherPrograms]: clip(data.otherPrograms),
@@ -53,9 +46,6 @@ export async function POST(req: Request) {
       [F.offer]: data.offer,
       [F.offerDetails]: clip(data.offerDetails, 1000),
       [F.shareOk]: data.shareOk || undefined,
-      [F.bestPart]: clip(data.bestPart, 2000),
-      [F.improve]: clip(data.improve, 2000),
-      [F.futureEvents]: data.futureEvents?.length ? data.futureEvents : undefined,
       [F.submittedAt]: new Date().toISOString(),
     });
   } catch (err) {
