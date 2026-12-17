@@ -255,6 +255,15 @@ nav{background:var(--navy);color:var(--chalk);position:sticky;top:0;z-index:50;b
 .reg-checks{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 .reg-check{flex-direction:row!important;align-items:center;gap:8px!important;font-family:var(--body)!important;font-size:15px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--navy)!important;border:2px solid var(--line);padding:8px 12px;cursor:pointer}
 .reg-check input{accent-color:var(--red);width:16px;height:16px}
+/* survey rating scales */
+.survey-q{display:flex;flex-direction:column;gap:2px}
+.survey-scale{display:grid;grid-template-columns:repeat(5,minmax(0,52px));gap:8px;margin-top:8px}
+.survey-scale-wide{grid-template-columns:repeat(11,minmax(0,1fr));max-width:560px;gap:6px}
+.survey-scale button{height:44px;border:2px solid var(--line);background:var(--white);font-family:var(--mono);font-size:15px;font-weight:700;color:var(--navy);cursor:pointer;padding:0}
+.survey-scale button:hover{border-color:var(--red)}
+.survey-scale button.on{background:var(--red);border-color:var(--red);color:var(--white)}
+.survey-scale-ends{display:flex;justify-content:space-between;max-width:560px;margin-top:6px;font-size:12px;color:var(--steel)}
+@media(max-width:480px){.survey-scale-wide{gap:3px}.survey-scale-wide button{height:40px;font-size:13px}}
 .reg-positions .reg-check{background:var(--white)}
 .reg-tent{align-items:flex-start!important;background:var(--white);padding:14px 16px}
 .reg-tent input{flex-shrink:0;margin-top:3px}

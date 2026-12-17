@@ -310,3 +310,11 @@ export async function createCoachRegistration(
 ): Promise<void> {
   await createRecord(COACH_TABLE, fields);
 }
+
+// "Dallas Athlete Survey" table — see lib/athleteSurvey.ts for field IDs.
+export async function createSurveyResponse(
+  table: string,
+  fields: Record<string, unknown>,
+): Promise<void> {
+  await createRecord(table, fields);
+}
